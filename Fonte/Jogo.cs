@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 using System.Drawing;
 using System.Linq;
@@ -9,7 +9,7 @@ partial class Falha {
  string ClassOf(int g){return g<2?"PISTOLA":g<4?"FUZIL":g<6?"SUBMETRALHADORA":g==6?"PRECISÃO":"CORPO A CORPO";}
  void WheelSelect(int dir){
  if(menu||paused||shop||me==null||me.hp==0||finish>0||me.use>0)return;
- int[] slots=training?new[]{0,1,2,3,4,5,6,7}:me.primary<0?new[]{me.pistol,7}:new[]{me.primary,me.pistol,7};
+ int[] slots=training?new[]{0,1,2,3,4,5,6,7}:new[]{me.primary,me.pistol,7}.Where(g=>g>=0).ToArray();
  int index=Array.IndexOf(slots,me.gun);Equip(slots[(index+dir+slots.Length)%slots.Length]);
  }
  protected override void OnMouseWheel(MouseEventArgs e){if(e.Delta!=0)WheelSelect(e.Delta<0?1:-1);}

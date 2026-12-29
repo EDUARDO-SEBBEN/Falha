@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -34,6 +34,8 @@ partial class Falha {
  }
  void RemoteCommand(Unit p,int cmd){
   if(p.use>0)return;
+  if(cmd>=25&&cmd<=27){Interact(p,cmd);return;}
+  if(cmd>=48&&cmd<60){Sell(p,cmd-48);return;}
   if(cmd==20){Jump(p);return;}
   if(cmd==21){Reload(p);return;}
   if(cmd==22||cmd==23){Launch(p,cmd==23);return;}
@@ -73,6 +75,8 @@ partial class Falha {
   if(p==me){tap=false;combo=0;}else{p.pilot.tap=false;p.pilot.combo=0;}
  }
  void Purchase(Unit p,int i,bool buying){
+  p.refunds=(p.refunds&~GroupMask(i))|(cost[i]>0?1<<i:0);
+  if(i<6||i==11){int g=i==11?6:i;p.ammo[g]=cap[g];p.reserve[g]=cap[g]*3;}
   if(i==11){p.primary=6;SelectGun(p,6,buying);}
   else if(i<6){if(i<2)p.pistol=i;else p.primary=i;SelectGun(p,i,buying);}
   else if(i==6)p.he=true;else if(i==7)p.smoke=true;else if(i<10)p.vest=i-7;else p.kit=true;
@@ -83,7 +87,7 @@ partial class Falha {
   if(round>1&&previous!=null){
    if(previous.hp>0){
     p.vest=previous.vest;p.kit=previous.kit;p.primary=previous.primary;p.pistol=previous.pistol;
-    p.gun=p.primary<0?p.pistol:p.primary;p.he=previous.he;p.smoke=previous.smoke;
+    p.gun=Backup(p);p.he=previous.he;p.smoke=previous.smoke;
    }
    Pilot old=previous.pilot;
    if(old!=null){p.pilot.cash=old.cash;p.pilot.loss=old.loss;p.pilot.streak=old.streak;}

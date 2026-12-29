@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Threading;
 using System.IO;
@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Windows.Forms;
 partial class Falha {
  const string Releases="https://github.com/EDUARDO-SEBBEN/Falha/releases/";
- const string VersionName="0.13.1";
+ const string VersionName="0.14.0";
  class BuildInfo {
   public string version,hash;public long size;
   public static BuildInfo Read(string text){

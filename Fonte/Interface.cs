@@ -71,8 +71,8 @@ partial class Falha{
  Btn(74,437,457,58,Lan?(host?"ENCERRAR SALA":"SAIR DA SALA"):"VOLTAR AO MENU",BackHome);
  Txt(Lan?"O relógio continua enquanto o menu está aberto.":training?"O treino não entra no histórico.":"O histórico preserva as rodadas concluídas.",72,538,16,dim);
  Rect(580,139,628,455,panel);Txt("Controles",612,175,29);ControlsInfo(613,243);
- Txt("Scroll   armas     3   faca     V   inspecionar     TAB   placar",613,386,16,mint);
- Txt(training?"1 a 8   armas     /     T   reiniciar":"Plantio  5 s      /      Desarme  8 s ou 4 s com kit",613,440,17);
+ Txt("Scroll   armas     "+LabelKey(Keys.D3)+"   faca     "+LabelKey(Keys.V)+"   inspecionar     "+LabelKey(Keys.Tab)+"   placar",613,386,16,mint);
+ Txt(training?"1 a 8   armas     /     "+LabelKey(Keys.T)+"   reiniciar":"Plantio  5 s      /      Desarme  8 s ou 4 s com kit",613,440,17);
  Txt(training?"Use os alvos para medir sua precisão.":"A C4 detona 45 s após o plantio.",613,480,16,dim);
  }
  void Option(int x,int y,string title,string val,Action<int> set){
@@ -103,7 +103,7 @@ partial class Falha{
  Rect(b,524,550,116,0x627b84);Rect(b+275,524,275,116,0x223b45);
  Reticle(b+137,570,0);Reticle(b+412,570,16);
  Txt("PARADO",b+137,605,13,white,true);Txt("EM MOVIMENTO",b+412,605,13,white,true);
- Btn(532,119,408,44,"Clarão dos tiros   /   "+new[]{"Normal","Reduzido","Desligado"}[flashMode],()=>{flashMode=(flashMode+1)%3;SavePrefs();},flashMode==0?0:2);
+ Btn(358,119,160,44,"Controles",()=>{page=4;waiting=-1;},2);Btn(532,119,408,44,"Clarão dos tiros   /   "+new[]{"Normal","Reduzido","Desligado"}[flashMode],()=>{flashMode=(flashMode+1)%3;SavePrefs();},flashMode==0?0:2);
  Btn(969,119,236,44,"Restaurar padrões",()=>{ApplyPrefs(new[]{1,120,1,1,10,92,8,0,8,2,3,1,1,1,0});SavePrefs();});
  }
  void History(){
@@ -151,9 +151,9 @@ partial class Falha{
  Btn(525,20,215,46,"CONFIGURAÇÕES",()=>{selected=null;page=1;},page==1?2:0);
  Btn(753,20,160,46,"HISTÓRICO",()=>{selected=null;historyPage=0;page=2;},page==2?2:0);
  Btn(1073,20,135,46,page>0?"VOLTAR":menu?"SAIR":"RETOMAR",()=>{if(selected!=null)selected=null;else if(page>0)page=0;else if(menu)Close();else ResumeGame();});
- if(page==1)Preferences();else if(page==2)History();else if(menu)Home();else PausePanel();
+ if(page!=4)waiting=-1;if(page==4)KeyboardPage();else if(page==1)Preferences();else if(page==2)History();else if(menu)Home();else PausePanel();
  Line(72,660,1208,660,0x2a4049);
- Txt(warning!=""?warning:page==1?"Salvamento automático   /   F11 tela cheia   •   F12 tamanho da janela":page==2?"Somente rodadas concluídas. A dificuldade exibida é a da última rodada.":"ESC   "+(menu?"Sair":"Retomar")+"      /      F11   Tela cheia      /      F12   Janela",69,675,15,warning!=""?orange:dim);
- Txt("FALHA     /     0.13.1",1079,675,15,mint);ChannelUI();
+ Txt(warning!=""?warning:page==4?"Esc   Voltar      /      F1 a F12 reservadas":page==1?"Salvamento automático   /   F11 tela cheia   •   F12 tamanho da janela":page==2?"Somente rodadas concluídas. A dificuldade exibida é a da última rodada.":"ESC   "+(menu?"Sair":"Retomar")+"      /      F11   Tela cheia      /      F12   Janela",69,675,15,warning!=""?orange:dim);
+ Txt("FALHA     /     0.14.0",1079,675,15,mint);ChannelUI();
  }
 }

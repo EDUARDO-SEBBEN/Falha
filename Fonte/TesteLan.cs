@@ -14,7 +14,7 @@ partial class Falha{
  }
  Falha ConnectTest(int seat,string code){
   var c=new Falha(true);for(int j=0;j<8;j++)c.pulses[j]=new Pulse();c.Interfaces();c.nick="Pessoa"+seat;c.requested=seat%2;
-  Assert(c.ParseInvite("FALHA 0.13.1  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
+  Assert(c.ParseInvite("FALHA 0.14.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
  }
  void CheckLan(){
   var ip=System.Net.IPAddress.Parse("26.10.20.30");
@@ -34,6 +34,15 @@ partial class Falha{
    c.peers[0].Send(Packet(3,w=>{}));Exchange(group);Assert(c.localSeat==4,"volta");
    StartLan();Exchange(group);
    Assert(Lan&&c.Guest&&all.Count(u=>u.hp>0)==2&&c.all.Count(u=>u.hp>0)==2,"1x1 "+c.notice);
+   Assert(clock==70&&c.clock==70,"tempo LAN");
+   c.Buy(11);Exchange(group);Assert(c.money==400&&c.me.gun==6,"AWP");
+   c.Request(59);c.Request(59);Exchange(group);
+   Assert(c.money==4000&&c.me.primary<0,"venda única");
+   c.Buy(1);Exchange(group);c.Request(26);Exchange(group);
+   Assert(c.me.pistol==-1&&c.me.gun==7&&c.loot.Count==1,"drop pistola");
+   c.Request(27);Exchange(group);Assert(c.me.gun==1&&c.me.refunds==0,"recuperar pistola");
+   c.Buy(0);Exchange(group);Assert(c.money==3752,"troca usada");
+   all[4].pilot.cash=4000;Exchange(group);
    c.Buy(2);c.Buy(7);c.Buy(10);Exchange(group);
    Assert(c.me.primary==2&&c.me.kit&&c.me.smoke&&c.money==900&&money==4000,"loja por pessoa "+c.money);
    elapsed=21;shop=false;Exchange(group);c.keys.Add(Keys.W);Exchange(group);
@@ -59,6 +68,26 @@ partial class Falha{
    Assert(c.score[1]==1&&c.finish>0&&c.totals[4].defuse==1,"desarme "+c.notice);
    for(int k=0;k<410;k++)TickGame(.01);Exchange(group);
    Assert(c.round==2&&c.me.kit&&c.money==4200&&c.shop,"rodada e saldo "+c.money);
+   Buy(11);shop=false;elapsed=16;all[4].x=me.x=5.5;me.y=all[4].y=14.4;me.a=Math.PI/2;
+   TickGame(.01);Assert(map[5,15]==4,"porta fechada");
+   Exchange(group);c.Request(25);Exchange(group);Assert(c.map[5,15]==0,"abrir porta");
+   me.y=15.5;c.Request(25);Exchange(group);Assert(map[5,15]==0,"evitar esmagamento");
+   me.y=14.4;c.Request(25);Exchange(group);Assert(map[5,15]==4,"fechar porta");
+   me.ammo[6]=3;Interact(me,26);Exchange(group);Assert(c.loot.Count==1&&me.primary<0,"drop AWP");
+   Render("drop.png");c.Request(27);Exchange(group);Interact(me,27);
+   Assert(c.me.gun==6&&c.me.ammo[6]==3&&me.primary==2&&loot.Count==0,"troca sem duplicar");
+   c.Request(59);Exchange(group);Assert(c.me.primary==6,"venda bloqueada");
+   string who=c.nick;
+   for(int n=2;n<=12;n++){Win(1,"teste");Exchange(group);TickGame(4.1);Exchange(group);}
+   Assert(round==13&&team==1&&c.team==0&&roster[0]==who&&c.me.side==0&&c.totals[0].defuse==1&&c.score[0]==12&&c.money==10000&&!c.me.kit,"virada");
+   for(int n=13;n<=17;n++){Win(0,"teste");Exchange(group);if(n<17){TickGame(4.1);Exchange(group);}}
+   Assert(c.FinalLan&&c.score[0]==17&&round==17,"vitória antecipada");
+   TickGame(8.1);Exchange(group);Assert(online&&!live&&c.online&&!c.live,"revanche");
+   StartLan();Exchange(group);
+   for(int n=1;n<=24;n++){Win(0,"teste");Exchange(group);if(n<24){TickGame(4.1);Exchange(group);}}
+   Assert(c.round==24&&c.FinalLan&&c.FinalText().Contains("EMPATE"),"limite");
+   TickGame(8.1);Exchange(group);StartLan();Exchange(group);
+   Assert(c.round==1&&score.Sum()==0,"reiniciar");
    c.LeaveLan();Exchange(group);Assert(!online,"sair sem adversario");c.Dispose();group.Clear();
    OpenLan();adapter=adapters.Count-1;requested=0;HostLan();Assert(host,"reabrir "+notice);
    for(int i=1;i<8;i++)group.Add(ConnectTest(i,pin));
@@ -73,6 +102,10 @@ partial class Falha{
    MapPerf(group);group[1].LeaveLan();Exchange(group);
    Assert(online&&all.Count(u=>u.hp>0)==7&&group[0].all.Count(u=>u.hp>0)==7,"sem reposicao");
    LeaveLan();Exchange(group);Assert(group.All(q=>!q.online),"fim da sala");
+   page=4;Render("teclas.png");profileTest=true;waiting=6;Bind(Keys.Z);
+   Assert(Physical(Keys.ControlKey)==Keys.Z&&ActionKey(Keys.ControlKey)==Keys.Z,"troca de teclas");
+   binds=(Keys[])defaults.Clone();LoadBindings();Assert(Physical(Keys.ControlKey)==Keys.Z,"persistir teclas");
+   File.Delete(LocalFile("teclas.txt"));profileTest=false;binds=(Keys[])defaults.Clone();page=0;
    Practice();fps=0;debug=true;CheckPerf();BackHome();
   }finally{
    LeaveLan();foreach(var f in group){f.LeaveLan();f.Dispose();}

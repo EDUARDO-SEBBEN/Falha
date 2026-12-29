@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using M=System.Math;
 partial class Falha{
@@ -51,10 +51,10 @@ partial class Falha{
    for(int i=0;i<side.Length;i++)Rect(x-side.Length*10+i*20+2,61,16,6,side[i].hp>0?c:0x52616a);
   }
   Txt((t/60)+":"+(t%60).ToString("00"),640,19,27,accent,true);
-  Txt(prep?"COMPRA":bomb!=null?"C4   "+(site==0?"A":"B"):"RODADA "+round,640,55,12,accent,true);
+  Txt(prep?"COMPRA":bomb!=null?"C4   "+(site==0?"A":"B"):"RODADA "+round+(Lan?"/24":""),640,55,12,accent,true);
   if(prep||bomb!=null||elapsed<BuySeconds+3){
    Rect(512,88,256,29,0x091820,218);
-   Txt(prep?"BASE BLOQUEADA    /    B   LOJA":bomb!=null?(team==0?"PROTEJA A C4":"DESARME A C4"):(team==0?"PLANTE EM A OU B":"DEFENDA A E B"),640,93,14,accent,true);
+   Txt(prep?"BASE    /    "+LabelKey(System.Windows.Forms.Keys.B)+"   LOJA":bomb!=null?(team==0?"PROTEJA A C4":"DESARME A C4"):(team==0?"PLANTE EM A OU B":"DEFENDA A E B"),640,93,14,accent,true);
   }
   if(!prep&&bomb==null){
    for(int j=0;j<2;j++){

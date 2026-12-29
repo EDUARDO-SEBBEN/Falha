@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;using System;
+using System.Windows.Forms;using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,9 +17,9 @@ partial class Falha {
   if(bomb!=null){w.Write((float)bomb.x);w.Write((float)bomb.y);w.Write((byte)site);w.Write((float)fuse);w.Write((float)beep);}
   for(int i=0;i<8;i++){
    Unit p=all[i];w.Write(roster[i]!=null);if(roster[i]==null)continue;
-   w.Write((byte)p.hp);w.Write((byte)p.gun);w.Write((byte)(p.primary+1));w.Write((byte)p.pistol);w.Write((byte)p.vest);
+   w.Write((byte)p.hp);w.Write((byte)p.gun);w.Write((byte)(p.primary+1));w.Write((byte)(p.pistol+1));w.Write(p.refunds);w.Write((byte)p.vest);
    w.Write(p.kit);w.Write(p.he);w.Write(p.smoke);w.Write(p.sprint);
-   w.Write(p==me?money:p.pilot.cash);w.Write((byte)(p.pilot.carry+1));w.Write((byte)p.pilot.sidearm);
+   w.Write(p==me?money:p.pilot.cash);w.Write((byte)(p.pilot.carry+1));w.Write((byte)(p.pilot.sidearm+1));
    for(int g=0;g<8;g++){w.Write((byte)p.ammo[g]);w.Write((byte)p.reserve[g]);}
    w.Write((float)p.x);w.Write((float)p.y);w.Write((float)p.z);w.Write((float)p.a);w.Write((float)p.pitch);
    w.Write((float)p.duck);w.Write((float)p.zoom);w.Write((float)p.speed);w.Write((float)p.bob);
@@ -28,6 +28,8 @@ partial class Falha {
    w.Write((float)p.bolt);w.Write((float)p.rise);w.Write((float)p.sway);w.Write((float)p.back);w.Write((float)p.lift);w.Write((float)p.throwTime);w.Write(p.tossSmoke);
    Row t=totals[i];w.Write(t.kills);w.Write(t.deaths);w.Write(t.assists);w.Write(t.damage);w.Write(t.head);w.Write(t.plant);w.Write(t.defuse);
   }
+  w.Write((byte)loot.Count);
+  foreach(var q in loot){w.Write((float)q.x);w.Write((float)q.y);w.Write((byte)q.gun);w.Write((byte)q.ammo);w.Write((byte)q.spare);}
   w.Write((byte)effects.Count);
   foreach(Effect e in effects){
    if(e.syncId==0)e.syncId=++effectId;
@@ -54,9 +56,9 @@ partial class Falha {
   for(int i=0;i<8;i++){
    Unit p=all[i];if(!r.ReadBoolean()){p.hp=0;roster[i]=null;continue;}
    int hp=ByteIn(r,100);if(p==me&&p.hp>hp)hurt=.27;p.hp=hp;
-   p.gun=ByteIn(r,7);p.primary=ByteIn(r,7)-1;p.pistol=ByteIn(r,1);p.vest=ByteIn(r,2);
+   p.gun=ByteIn(r,7);p.primary=ByteIn(r,7)-1;p.pistol=ByteIn(r,2)-1;p.refunds=r.ReadInt32();p.vest=ByteIn(r,2);
    p.kit=r.ReadBoolean();p.he=r.ReadBoolean();p.smoke=r.ReadBoolean();p.sprint=r.ReadBoolean();
-   p.pilot.cash=r.ReadInt32();p.pilot.carry=ByteIn(r,7)-1;p.pilot.sidearm=ByteIn(r,1);
+   p.pilot.cash=r.ReadInt32();p.pilot.carry=ByteIn(r,7)-1;p.pilot.sidearm=ByteIn(r,2)-1;
    if(p==me){money=p.pilot.cash;carryPrimary=p.pilot.carry;carryPistol=p.pilot.sidearm;}
    for(int g=0;g<8;g++){p.ammo[g]=r.ReadByte();p.reserve[g]=r.ReadByte();}
    p.x=Coord(r);p.y=Coord(r);p.z=Value(r,0,4);double a=Value(r),pitch=Value(r,-2,2);
@@ -68,6 +70,12 @@ partial class Falha {
    Row t=totals[i];t.kills=r.ReadInt32();t.deaths=r.ReadInt32();t.assists=r.ReadInt32();
    int damage=r.ReadInt32();t.damage=damage;
    t.head=r.ReadInt32();t.plant=r.ReadInt32();t.defuse=r.ReadInt32();
+  }
+  int drops=ByteIn(r,48);
+  while(loot.Count>drops)loot.RemoveAt(loot.Count-1);
+  for(int j=0;j<drops;j++){
+   if(j==loot.Count)loot.Add(new Pickup());
+   var q=loot[j];q.x=Coord(r);q.y=Coord(r);q.gun=ByteIn(r,6);q.ammo=r.ReadByte();q.spare=r.ReadByte();
   }
   int count=ByteIn(r,24);
   for(int i=0;i<count;i++){

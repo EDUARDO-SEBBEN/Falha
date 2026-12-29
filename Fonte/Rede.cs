@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using M=System.Math;
 partial class Falha {
  const int LanPort=28761;
- const int Protocol=1201;
+ const int Protocol=1400;
  class LanPeer {
   public Socket sock;public int seat=-1,count,offset;public double seen;
   public byte[] rx=new byte[65536];
@@ -162,8 +162,9 @@ partial class Falha {
     roster[seat]=n;p.seat=seat;dirty=true;
    }else if(tag==3&&!live)SwitchSeat(p);
    else if(tag==4&&live)ReadInput(r,all[p.seat]);
+   else if(tag==4&&!live)r.BaseStream.Position=r.BaseStream.Length;
    else if(tag!=5&&tag!=3)throw new InvalidDataException();
-  }else if(tag==2&&!live){
+  }else if(tag==7&&live){LobbyAgain();}else if(tag==2&&!live){
    localSeat=r.ReadByte();if(localSeat>=8)throw new InvalidDataException();
    for(int i=0;i<8;i++){string n=CleanName(r.ReadString());roster[i]=n.Length>0?n:null;}
    notice="";
