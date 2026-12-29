@@ -1,4 +1,4 @@
-# FALHA • Terminal 07
+﻿# FALHA • Terminal 07
 
 FPS para Windows. Ataque e defesa em partidas 4 × 4, treino e salas LAN sem bots.
 
@@ -6,6 +6,10 @@ FPS para Windows. Ataque e defesa em partidas 4 × 4, treino e salas LAN sem bot
 
 ## Jogar
 Extraia o pacote para uma pasta gravável, mantenha os arquivos juntos e abra **Falha.exe** na raiz. Crie um atalho para esse arquivo. A v0.12 requer esta migração manual uma vez. Em LAN todos devem usar a mesma versão. Consulte JOGAR_LAN.txt.
+
+## Jogar a distância com Radmin VPN
+Os dois jogadores precisam da v0.13.1 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
+Se o adaptador não aparecer, conecte a VPN e reabra o menu de LAN. A sala usa TCP 28761 no endereço escolhido. O processo que hospeda é Jogo.exe da pasta ativa A ou B. Não exponha essa porta no roteador.
 
 ## Atualizações
 Ao abrir o menu e a cada 30 minutos no menu inicial, o jogo consulta o canal estável. Também é possível clicar em Verificar. Atualizar agora baixa o pacote do jogo, confere tamanho e SHA-256, testa a inicialização, ativa a nova pasta e reinicia o jogo. Mais tarde mantém o aviso no rodapé. Sem internet o modo local continua disponível. O jogo não pede login. O código e as peças editáveis ficam fora do pacote de atualização.
@@ -17,7 +21,7 @@ O indicador mostra a região atingida e a vida perdida. O campo de visão inicia
 No treino, use as teclas de 1 a 8 para percorrer Glock 17 Gen 5, Desert Eagle .50 AE, Kalashnikov AK-47, Colt M4A1 Carbine, Heckler & Koch MP5, FN P90, Accuracy International AWP e faca de combate.
 
 PARTIDA COM AMIGOS
-1. Todos usam a versão 0.13.0 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
+1. Todos usam a versão 0.13.1 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
 2. Quem vai hospedar informa seu apelido e escolhe Ataque ou Defesa. Confira o IPv4 local. Se aparecerem várias placas, clique no endereço até selecionar a rede dos amigos. Clique em Criar sala.
 3. Clique em Copiar convite e compartilhe o texto com os amigos. O próprio PC do anfitrião mantém a sala e também joga.
 4. Os amigos abrem Jogar em LAN, digitam o apelido, escolhem a equipe e colam o convite inteiro com Ctrl + V. Também podem digitar o IPv4 do anfitrião e o código de seis dígitos nos dois campos. Cliquem em Entrar na sala.
@@ -32,6 +36,6 @@ DESEMPENHO
 Configurações > Mostrar FPS no canto superior direito. O botão também salva a escolha. F1 alterna o indicador durante o jogo. O número em ms é o tempo médio por quadro. Quanto menor, melhor. Para 60 FPS, a referência é 16,7 ms. Para aliviar o custo da fumaça, use F4 para alternar os detalhes e F12 para mudar o tamanho da janela. F11 alterna tela cheia.
 
 SE NÃO CONECTAR
-Confiram se todos estão no mesmo segmento IPv4, se a sala ainda está aberta, se o anfitrião escolheu a placa correta e se o código está atualizado. A conexão usa TCP 28761 no endereço local selecionado. O PC do anfitrião precisa aceitar a conexão do Falha.exe pela rede local. Redes de convidados podem isolar os dispositivos. Não é necessário expor a porta à internet. O endereço 127.0.0.1 das imagens de diagnóstico é para testes no mesmo computador.
-O código controla a entrada e não criptografa a partida. Não há jogo via internet, reconexão em andamento, migração do anfitrião, matchmaking nem serviço externo.
+Confiram se todos estão no mesmo segmento IPv4, se a sala ainda está aberta, se o anfitrião escolheu a placa correta e se o código está atualizado. A conexão usa TCP 28761 no endereço local selecionado. O PC do anfitrião precisa aceitar a conexão do Jogo.exe pela rede local. Redes de convidados podem isolar os dispositivos. Não é necessário expor a porta à internet. O endereço 127.0.0.1 das imagens de diagnóstico é para testes no mesmo computador.
+O código controla a entrada e não criptografa a partida. Não há servidor público, reconexão em andamento, migração do anfitrião, matchmaking nem serviço externo.
 
