@@ -1,4 +1,4 @@
-﻿FALHA 0.13.1  /  TERMINAL 07
+FALHA 0.15.0  /  TERMINAL 07
 
 VALIDAÇÃO
 TesteDoze.cs verifica as 88 combinações de arma e região, distância, proteção e penetração, percorre quatro vistas do alvo e exige contato com as 11 regiões. Inclui agachamento, limite de parede, disparo fora do corpo, bloqueio de ações, voo, quique e limpeza dos efeitos. TesteLan.cs verifica altura, ângulo de giro, animação remota, nuvem, região de impacto e vida descontada. Ver Imagens/preparo, preparo-smoke, voo, fogo, residuo e precisao.
@@ -21,3 +21,5 @@ REPRODUÇÃO
 Consulte README.md e compilar.ps1. O teste --test-update dist simula o aviso e valida os pacotes.
 
 Para testar o adaptador Radmin local em dois processos, use Jogo.exe --test-host --radmin e Jogo.exe --test-client --radmin em uma pasta de teste. Isso não mede a conexão entre dois computadores.
+
+TesteEspectador.cs executado por --test-lan e --test. Verifica a queda, a seleção de aliados, a interpolação visual, a desconexão, o bloqueio sem aliados e o retorno à rodada. Para comparar tempos, consulte terminal-lan.txt após o teste. O ensaio usa oito clientes locais incluindo o anfitrião, 10 quadros de aquecimento e 100 medidos por cena.
