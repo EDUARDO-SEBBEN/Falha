@@ -63,7 +63,7 @@ partial class Falha {
  Mixer mixer;double volume=.8;
  void Sound(int id,Pt origin=null){if(Lan&&host)EventLan(id,0,origin==null?-1:origin.x,origin==null?-1:origin.y);
  if(test||mixer==null||!mixer.Active||me==null)return;
- Unit listener=me.hp>0?me:allFirst();
+ Unit listener=me.hp>0?me:Lan?(Ally(watching)?watching:me):allFirst();
  double d=origin==null?0:listener.D(origin),pan=d<.01?0:M.Sin(listener.Angle(origin)-listener.a);
  double gain=volume/(1+.17*d+.012*d*d);
  if(d>.01&&!Clear(listener,origin,false))gain*=.45;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using M=System.Math;
 partial class Falha{
@@ -26,7 +26,7 @@ partial class Falha{
   Txt(p.hp.ToString(),67,619,33);
   Txt(p.vest==0?"SEM COLETE":p.vest==1?"COLETE":"COLETE + CAPACETE",143,634,13,white);
   Rect(41,664,239,5,0x435561);Rect(41,664,(int)(2.39*p.hp),5,hp);
-  Txt((training?"TREINO":money+" CR")+"    "+(p.kit?"KIT   ":"")+(p.he?"G   HE    ":"")+(p.smoke?"F   SMOKE":""),39,675,13,mint);
+  Txt((training?"TREINO":(DeadLan&&p!=me?p.pilot.cash:money)+" CR")+"    "+(p.kit?"KIT   ":"")+(p.he?LabelKey(System.Windows.Forms.Keys.G)+"   HE    ":"")+(p.smoke?LabelKey(System.Windows.Forms.Keys.F)+"   SMOKE":""),39,675,13,mint);
   int g=p.gun;
   Rect(923,616,334,82,0x07151e,211);Rect(1254,616,3,82,mint);
   Txt(ClassOf(g),937,625,12,mint);Txt(guns[g],937,646,g==6?14:16);
@@ -47,16 +47,16 @@ partial class Falha{
   for(int j=0;j<2;j++){
    int x=523+234*j,c=j==0?orange:mint;
    Rect(x-53,16,106,3,c);Txt((j==0?"ATQ   ":"DEF   ")+score[j],x,24,20,c,true);
-   var side=all.Where(v=>v.side==j&&(!Lan||roster[Slot(v)]!=null)).OrderByDescending(v=>v.hp).ToArray();
-   for(int i=0;i<side.Length;i++)Rect(x-side.Length*10+i*20+2,61,16,6,side[i].hp>0?c:0x52616a);
+   int total=0,alive=0;foreach(Unit v in all)if(v.side==j&&(!Lan||roster[Slot(v)]!=null)){total++;if(v.hp>0)alive++;}
+   for(int i=0;i<total;i++)Rect(x-total*10+i*20+2,61,16,6,i<alive?c:0x52616a);
   }
   Txt((t/60)+":"+(t%60).ToString("00"),640,19,27,accent,true);
   Txt(prep?"COMPRA":bomb!=null?"C4   "+(site==0?"A":"B"):"RODADA "+round+(Lan?"/24":""),640,55,12,accent,true);
-  if(prep||bomb!=null||elapsed<BuySeconds+3){
+  if(!DeadLan&&(prep||bomb!=null||elapsed<BuySeconds+3)){
    Rect(512,88,256,29,0x091820,218);
    Txt(prep?"BASE    /    "+LabelKey(System.Windows.Forms.Keys.B)+"   LOJA":bomb!=null?(team==0?"PROTEJA A C4":"DESARME A C4"):(team==0?"PLANTE EM A OU B":"DEFENDA A E B"),640,93,14,accent,true);
   }
-  if(!prep&&bomb==null){
+  if(!DeadLan&&!prep&&bomb==null){
    for(int j=0;j<2;j++){
     double a=me.Angle(sites[j])-me.a;
     if(M.Cos(a)<.18||me.D(sites[j])<2.45)continue;

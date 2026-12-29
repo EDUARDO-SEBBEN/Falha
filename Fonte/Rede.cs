@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using M=System.Math;
 partial class Falha {
  const int LanPort=28761;
- const int Protocol=1400;
+ const int Protocol=1500;
  class LanPeer {
   public Socket sock;public int seat=-1,count,offset;public double seen;
   public byte[] rx=new byte[65536];

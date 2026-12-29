@@ -6,7 +6,7 @@ using M=System.Math;
 partial class Falha{
  [DllImport("opengl32")]static extern void glPolygonOffset(float a,float b);
  class Face{
- public int id,tex,near;public double x,y,dx,dy,h;
+ public bool draw;public int id,tex,near;public double x,y,dx,dy,h;
  public Vec At(double u,double z,double offset){return new Vec(x+dx*u+dy*offset,y+dy*u-dx*offset,z);}
  public double U(double a,double b){return dx*(a-x)+dy*(b-y);}
  public double D(double a,double b){return dy*(a-x)-dx*(b-y);}
@@ -106,9 +106,12 @@ partial class Falha{
  glTexCoord2d(u,v);glVertex3d(p.x,p.y,p.z);
  }
  void CompileFacades(){
+ glNewList(3,4864);Cargo();glEndList();
  foreach(Face f in walls)for(int detailLevel=0;detailLevel<=1;detailLevel++){
  bool hi=detailLevel==1;int n=hi?20:8;
- glNewList(hi?f.near:f.tex,4864);
+ int wall=hi?f.near:f.tex;
+ glNewList(wall+3000,4864);Fixed(f,hi);glEndList();
+ glNewList(wall,4864);
  for(int j=0;j<n;j++){glBegin(8);
  for(int k=0;k<=n;k++){PatchVertex(f,(double)k/n,(double)j/n,hi);PatchVertex(f,(double)k/n,(double)(j+1)/n,hi);}glEnd();}
  glBegin(8);Color3(0xabb2a7);
@@ -138,9 +141,19 @@ partial class Falha{
  }
  void Facades(Unit eye){
  glEnable(3553);
- foreach(Face f in walls)if(f.D(eye.x,eye.y)>-.05){glBindTexture(3553,12+WallId(f));glCallList(CloseWall(f,eye)?f.near:f.tex);if(detail&&Len(f.x-eye.x,f.y-eye.y)<15)Decorate(f);}
+ // Conservative test against camera side planes. Keep margin for trim and recessed tops.
+ double a=eye.a+eye.drift+eye.sway,pitch=eye.pitch+eye.kick+eye.rise;
+ double cx=M.Cos(a),cy=M.Sin(a),cp=M.Cos(pitch),sp=M.Sin(pitch),ez=eye.Eye+Base(eye);
+ double ty=M.Tan(fov*PI/360)*H/W/(1+(eye.gun==6?2.85:.42)*eye.zoom),tx=ty*vw/vh;
+ double mx=M.Sqrt(1+tx*tx),my=M.Sqrt(1+ty*ty);
+ foreach(Face f in walls){
+  f.draw=false;if(f.D(eye.x,eye.y)<=-.05)continue;
+  double x=f.x+.5*f.dx-eye.x,y=f.y+.5*f.dy-eye.y,z=f.h*.5-ez;
+  double flat=x*cx+y*cy,depth=flat*cp+z*sp,r=1.2+f.h*.5;
+  if(depth< -r||M.Abs(y*cx-x*cy)>depth*tx+r*mx||M.Abs(z*cp-flat*sp)>depth*ty+r*my)continue;
+  f.draw=true;glBindTexture(3553,12+WallId(f));glCallList(CloseWall(f,eye)?f.near:f.tex);if(detail&&Len(f.x-eye.x,f.y-eye.y)<15)Decorate(f);}
  glDisable(3553);glEnable(3042);glEnable(32823);glPolygonOffset(-3,-6);
- foreach(Face f in walls)if(f.D(eye.x,eye.y)>0&&Len(eye.x-f.x,eye.y-f.y)<13)Fixed(f,CloseWall(f,eye));
+ foreach(Face f in walls)if(f.draw&&f.D(eye.x,eye.y)>0&&Len(eye.x-f.x,eye.y-f.y)<13)glCallList(3000+(CloseWall(f,eye)?f.near:f.tex));
  glPolygonOffset(-5,-20);foreach(Mark m in marks)if(m.face!=null)Hole(m.face,m.x,m.z,CloseWall(m.face,eye),.027);
  glDisable(32823);glDisable(3042);
  }
@@ -205,10 +218,11 @@ partial class Falha{
  Prop("caixa2",28.5,9.5,0,.83,.85);Prop("barril",28.5,9.5,.532,.89,.48);
  Prop("palmeira",2.5,21.5,0,1.28,.39);Prop("palmeira",30.5,21.5,0,1.12,.4);
  }
+ static readonly double[] rayXs={3.5,6.5,26.5,29.5,5.5,27.5},rayYs={5.5,21.5};
  void Rays(Unit eye){
  if(!detail)return;
  glEnable(3042);glDepthMask(0);
- foreach(double x in new[]{3.5,6.5,26.5,29.5,5.5,27.5})foreach(double yy in new[]{5.5,21.5}){
+ foreach(double x in rayXs)foreach(double yy in rayYs){
  bool door=x==5.5||x==27.5;double y=door?15.5:yy;
  if(door&&(yy>6||map[(int)x,15]!=0)||Len(eye.x-x,eye.y-y)>9)continue;
  double alpha=Roof(eye.x,eye.y)||door&&M.Abs(eye.y-y)<2?.14:.009;

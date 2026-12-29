@@ -7,6 +7,8 @@ partial class Falha {
  [DllImport("opengl32",EntryPoint="glTexImage2D")]static extern void FogPixels(int tex,int level,int channels,int w,int h,int border,int fmt,int type,byte[] data);
  [DllImport("opengl32")]static extern void glRasterPos2d(double x,double y);
  [DllImport("opengl32")]static extern int glGetError();
+ [DllImport("opengl32",EntryPoint="glTexSubImage2D")]static extern void FogUpdate(int target,int level,int x,int y,int w,int h,int format,int type,byte[] pixels);
+ int fogW,fogH;
  ushort[] depthBuffer;
  byte[] fogBuffer;
  readonly Cloud[] volumes=new Cloud[16];
@@ -14,7 +16,7 @@ partial class Falha {
   glMatrixMode(5889);glLoadIdentity();glMatrixMode(5888);glLoadIdentity();
  }
  void SmokePass(Unit player){
-  int num=0;
+  if(effects.Count==0)return;int num=0;
   Vec eye=new Vec(player.x,player.y,Base(player)+player.Eye);
   double a=player.a+player.drift+player.sway,pitch=player.pitch+player.kick+player.rise;
   Vec forward=new Vec(M.Cos(a)*M.Cos(pitch),M.Sin(a)*M.Cos(pitch),M.Sin(pitch));
@@ -52,7 +54,8 @@ partial class Falha {
   glDisable(2929);glEnable(3553);glBindTexture(3553,39);
   glTexParameteri(3553,10241,9729);glTexParameteri(3553,10240,9729);
   glTexParameteri(3553,10242,10496);glTexParameteri(3553,10243,10496);
-  FogPixels(3553,0,6408,w,h,0,6408,5121,fogBuffer);
+  if(w!=fogW||h!=fogH){FogPixels(3553,0,6408,w,h,0,6408,5121,fogBuffer);fogW=w;fogH=h;}
+  else FogUpdate(3553,0,0,0,w,h,6408,5121,fogBuffer);
   glEnable(3042);glBlendFunc(1,771);
   glMatrixMode(5889);glPushMatrix();glMatrixMode(5888);glPushMatrix();Flat();
   Color3(0xffffff);glBegin(7);

@@ -14,7 +14,7 @@ partial class Falha{
  }
  Falha ConnectTest(int seat,string code){
   var c=new Falha(true);for(int j=0;j<8;j++)c.pulses[j]=new Pulse();c.Interfaces();c.nick="Pessoa"+seat;c.requested=seat%2;
-  Assert(c.ParseInvite("FALHA 0.14.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
+  Assert(c.ParseInvite("FALHA 0.15.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
  }
  void CheckLan(){
   var ip=System.Net.IPAddress.Parse("26.10.20.30");
@@ -101,6 +101,7 @@ partial class Falha{
    Assert(all.All(u=>u.hp==100&&u.speed==0)&&group.All(q=>q.online&&q.elapsed>22.9),"sem bots");
    MapPerf(group);group[1].LeaveLan();Exchange(group);
    Assert(online&&all.Count(u=>u.hp>0)==7&&group[0].all.Count(u=>u.hp>0)==7,"sem reposicao");
+   TestSpectators(group);
    LeaveLan();Exchange(group);Assert(group.All(q=>!q.online),"fim da sala");
    page=4;Render("teclas.png");profileTest=true;waiting=6;Bind(Keys.Z);
    Assert(Physical(Keys.ControlKey)==Keys.Z&&ActionKey(Keys.ControlKey)==Keys.Z,"troca de teclas");

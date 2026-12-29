@@ -7,7 +7,7 @@ partial class Falha {
   public readonly Tunnel[] cuts=new Tunnel[8];
   public readonly byte[] open=new byte[64*64];
   public int doors=-1,index;
-  public double clock=-1,cs,sn,radius,height,fade,baseZ;
+  public double r2,h2;public double clock=-1,cs,sn,radius,height,fade,baseZ;
   public Vec mid;
  }
  static readonly float[] fogNoise=MakeNoise();
@@ -16,8 +16,9 @@ partial class Falha {
   for(int i=0;i<table.Length;i++)table[i]=(float)(r.NextDouble()-.5);
   return table;
  }
+ [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
  static double Noise3(double x,double y,double z){
-  int a=(int)M.Floor(x),b=(int)M.Floor(y),c=(int)M.Floor(z);
+  int a=(int)x,b=(int)y,c=(int)z;if(a>x)a--;if(b>y)b--;if(c>z)c--;
   x-=a;y-=b;z-=c;
   int i=a&31,j=(a+1)&31,k=(b&31)<<5,l=((b+1)&31)<<5,m=(c&31)<<10,n=((c+1)&31)<<10;
   return ((fogNoise[i+k+m]*(1-x)+fogNoise[j+k+m]*x)*(1-y)+(fogNoise[i+l+m]*(1-x)+fogNoise[j+l+m]*x)*y)*(1-z)+
@@ -47,7 +48,7 @@ partial class Falha {
   }
   double age=15-e.life;if(c.clock==age)return c;
   c.clock=age;c.cs=M.Cos(age*.29);c.sn=M.Sin(age*.29);
-  double k=.08+.92*Smooth(age,0,2);c.radius=2*k;c.height=1.12*k;
+  double k=.08+.92*Smooth(age,0,2);c.radius=2*k;c.height=1.12*k;c.r2=1/(c.radius*c.radius);c.h2=1/(c.height*c.height);
   c.baseZ=Base(e);c.mid=new Vec(e.x,e.y,c.baseZ+.73*k);
   c.fade=Smooth(age,0,.43)*Smooth(e.life,0,3.5);
   return c;
@@ -62,13 +63,13 @@ partial class Falha {
  }
  double Density(Cloud c,Vec p,out double grain){
   grain=0;if(c.fade<=0)return 0;double x=p.x-c.mid.x,y=p.y-c.mid.y,z=p.z-c.mid.z;
-  double r=(x*x+y*y)/(c.radius*c.radius)+z*z/(c.height*c.height);
+  double r=(x*x+y*y)*c.r2+z*z*c.h2;
   if(r>=1.24||c.open[(int)(32+x*14)+64*(int)(32+y*14)]==0)return 0;
   if(p.x<0||p.y<0||p.x>=33||p.y>=33||map[(int)p.x,(int)p.y]!=0||p.z<(training?0:Floor(p.x,p.y)))return 0;
   double u=x*c.cs-y*c.sn,w=x*c.sn+y*c.cs,h=z-c.clock*.09;
   grain=Noise3(u*2.6,w*2.6,h*3.2)+.43*Noise3(u*6,w*6,h*7);
   double d=Clamp((1-r+grain*.59)*1.85,0,1)*(.92+.50*grain);
-  if(d<=0)return 0;
+  if(d<=0)return 0;if(c.index==0)return d*4.6*c.fade;
   for(int j=0;j<M.Min(c.index,8);j++){
    Tunnel cut=c.cuts[j];double left=cut.until-c.clock;if(left<=0)continue;
    Vec v=p-cut.start;double t=Clamp(v.Dot(cut.dir),0,cut.length);
@@ -88,11 +89,11 @@ partial class Falha {
   int count=(int)M.Ceiling((last-first)/(visual?(detail?.136:.186):.117));
   double ds=(last-first)/count,trans=1;
   for(int i=0;i<count;i++){
-   Vec pos=eye+dir*(first+(i+.5)*ds);double grain,d=Density(c,pos,out grain);
+   double t=first+(i+.5)*ds;Vec pos=new Vec(eye.x+dir.x*t,eye.y+dir.y*t,eye.z+dir.z*t);double grain,d=Density(c,pos,out grain);
    if(d<=0)continue;
    double amount=trans*(1-M.Exp(-ds*d));
    if(visual){
-    Vec local=pos-c.mid;
+    Vec local=new Vec(pos.x-c.mid.x,pos.y-c.mid.y,pos.z-c.mid.z);
     light+=amount*Clamp(.535+.15*local.z-.135*local.x-.084*local.y+grain*.34,.26,.92);
    }
    trans-=amount;if(trans<.004)return 1;

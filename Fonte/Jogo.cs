@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 using System.Drawing;
 using System.Linq;
@@ -7,7 +7,7 @@ partial class Falha {
  double heldSeconds;bool tap; int combo;double idle;
  static string[] guns={"Glock 17 Gen 5","Desert Eagle .50 AE","Kalashnikov AK-47","Colt M4A1 Carbine","Heckler & Koch MP5","FN P90","Accuracy International AWP","Faca de combate"};
  string ClassOf(int g){return g<2?"PISTOLA":g<4?"FUZIL":g<6?"SUBMETRALHADORA":g==6?"PRECISÃO":"CORPO A CORPO";}
- void WheelSelect(int dir){
+ void WheelSelect(int dir){if(DeadLan){CycleAlly(dir);return;}
  if(menu||paused||shop||me==null||me.hp==0||finish>0||me.use>0)return;
  int[] slots=training?new[]{0,1,2,3,4,5,6,7}:new[]{me.primary,me.pistol,7}.Where(g=>g>=0).ToArray();
  int index=Array.IndexOf(slots,me.gun);Equip(slots[(index+dir+slots.Length)%slots.Length]);
@@ -32,10 +32,10 @@ partial class Falha {
  Shoot(p);idle=0;combo++;
  if(p.gun>=2&&p.gun<6&&combo%3==0)p.cool+=.105;
  }
- double SprintWeight(int g){
- double[] kg={.88,1.95,3.8,3.15,2.55,2.6,6.5,.24};
- double[] cm={20,27,88,76,49,50,124,37};
- return 1.145-.041*kg[g]-.00127*cm[g];
+ 
+ static readonly double[] kg={.88,1.95,3.8,3.15,2.55,2.6,6.5,.24};
+ static readonly double[] cm={20,27,88,76,49,50,124,37};
+ double SprintWeight(int g){return 1.145-.041*kg[g]-.00127*cm[g];
  }
  int carryPrimary,carryPistol,earnKill,earnObj,earnAssist,lastPay,streak;
  void EconomyStart(Unit old){

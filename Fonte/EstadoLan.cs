@@ -1,4 +1,4 @@
-using System.Windows.Forms;using System;
+﻿using System.Windows.Forms;using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,7 +55,7 @@ partial class Falha {
   if(r.ReadBoolean()){bomb=new Pt(Coord(r),Coord(r));site=ByteIn(r,1);fuse=Value(r);beep=Value(r);}else bomb=null;
   for(int i=0;i<8;i++){
    Unit p=all[i];if(!r.ReadBoolean()){p.hp=0;roster[i]=null;continue;}
-   int hp=ByteIn(r,100);if(p==me&&p.hp>hp)hurt=.27;p.hp=hp;
+   int hp=ByteIn(r,100);bool died=p.hp>0&&hp==0;if(p==me&&p.hp>hp)hurt=.27;p.hp=hp;
    p.gun=ByteIn(r,7);p.primary=ByteIn(r,7)-1;p.pistol=ByteIn(r,2)-1;p.refunds=r.ReadInt32();p.vest=ByteIn(r,2);
    p.kit=r.ReadBoolean();p.he=r.ReadBoolean();p.smoke=r.ReadBoolean();p.sprint=r.ReadBoolean();
    p.pilot.cash=r.ReadInt32();p.pilot.carry=ByteIn(r,7)-1;p.pilot.sidearm=ByteIn(r,2)-1;
@@ -66,7 +66,7 @@ partial class Falha {
    p.duck=Value(r,0,1);p.zoom=Value(r,0,1);p.speed=Value(r);p.bob=Value(r);
    p.heat=Value(r);p.cool=Value(r);p.reload=Value(r);p.swap=Value(r);p.flash=Value(r);
    p.use=Value(r);p.inspect=Value(r);p.kick=Value(r);p.drift=Value(r);
-   p.bolt=Value(r);p.rise=Value(r);p.sway=Value(r);p.back=Value(r);p.lift=Value(r);p.throwTime=Value(r);p.tossSmoke=r.ReadBoolean();
+   p.bolt=Value(r);p.rise=Value(r);p.sway=Value(r);p.back=Value(r);p.lift=Value(r);p.throwTime=Value(r);p.tossSmoke=r.ReadBoolean();if(died)Death(p);
    Row t=totals[i];t.kills=r.ReadInt32();t.deaths=r.ReadInt32();t.assists=r.ReadInt32();
    int damage=r.ReadInt32();t.damage=damage;
    t.head=r.ReadInt32();t.plant=r.ReadInt32();t.defuse=r.ReadInt32();
@@ -113,7 +113,7 @@ partial class Falha {
   }
   if(shop&&(elapsed>=BuySeconds||finish>0)){shop=false;CaptureMouse();}
  }
- void StepGuest(double dt){
+ void StepGuest(double dt){StepSpectator(dt);
   foreach(var p in pulses)p.age+=dt;
   hurt-=dt;hit-=dt;StepChips(dt);
   if(!paused&&!shop&&me.hp>0&&finish<=0)me.a+=((Key(Keys.Right)?1:0)-(Key(Keys.Left)?1:0))*dt*2;
