@@ -513,7 +513,7 @@ partial class Falha:Form {
  protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ClassStyle|=32;return p;}}
  public Falha(bool diagnostic){
  test=diagnostic;storage=test?Path.Combine(Path.GetTempPath(),"Falha-test-"+Guid.NewGuid().ToString("N")):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Mezzold","Falha");
- if(!test)ReadProfile();if(test){rng=new Random(713);cosmetics=new Random(207); }Text="FALHA    /    Terminal 07    •    0.13.0";StartPosition=FormStartPosition.CenterScreen;
+ if(!test)ReadProfile();if(test){rng=new Random(713);cosmetics=new Random(207); }Text="FALHA    /    Terminal 07    •    0.13.1";StartPosition=FormStartPosition.CenterScreen;
  ClientSize=new Size(1152,648);MinimumSize=new Size(820,510);
  SetStyle(ControlStyles.Opaque|ControlStyles.AllPaintingInWmPaint|ControlStyles.UserPaint,true);
  InitMap();canvas=Graphics.FromImage(ui);canvas.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;

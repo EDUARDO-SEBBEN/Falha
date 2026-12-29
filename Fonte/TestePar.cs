@@ -9,12 +9,15 @@ partial class Falha{
  [DllImport("opengl32")]static extern void glFinish();
  void PairTest(bool serve){
   var timer=Stopwatch.StartNew();
-  OpenLan();adapter=adapters.Count-1;nick=serve?"Azul":"Laranja";
+  OpenLan();
+  bool vpn=Environment.GetCommandLineArgs().Contains("--radmin");
+  if(vpn)Assert(UsingRadmin,"Radmin VPN desconectado");else adapter=adapters.Count-1;
+  nick=serve?"Azul":"Laranja";
   if(serve){
    requested=1;HostLan();Assert(host,"teste host");
    File.WriteAllText("codigo-local.txt",pin);
   }else{
-   requested=0;roomIP="127.0.0.1";pin=File.ReadAllText("codigo-local.txt").Trim();JoinLan();
+   requested=0;roomIP=LocalIp;pin=File.ReadAllText("codigo-local.txt").Trim();JoinLan();
   }
   bool bought=false,fired=false,painted=false;
   while(timer.Elapsed.TotalSeconds<42){

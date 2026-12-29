@@ -52,9 +52,14 @@ partial class Falha {
    m.Position=0;w.Write((ushort)(m.Length-2));return m.ToArray();
   }
  }
- class Address {public IPAddress ip,mask;}
+ class Address {public IPAddress ip,mask;public bool vpn;}
  List<Address> adapters=new List<Address>();
  int adapter;
+ static bool Radmin(string name,string desc,IPAddress ip){
+  return ip.AddressFamily==AddressFamily.InterNetwork&&ip.GetAddressBytes()[0]==26&&
+   (name.Equals("Radmin VPN",StringComparison.OrdinalIgnoreCase)||desc.IndexOf("Radmin VPN",StringComparison.OrdinalIgnoreCase)>=0);
+ }
+ bool UsingRadmin {get{return adapter>=0&&adapter<adapters.Count&&adapters[adapter].vpn;}}
  void Interfaces(){
   adapters.Clear();adapter=0;
   try{foreach(var dev in NetworkInterface.GetAllNetworkInterfaces().OrderBy(d=>d.NetworkInterfaceType==NetworkInterfaceType.Ethernet||d.NetworkInterfaceType==NetworkInterfaceType.Wireless80211?0:1)){
@@ -62,15 +67,18 @@ partial class Falha {
    foreach(var a in dev.GetIPProperties().UnicastAddresses){
     if(a.Address.AddressFamily!=AddressFamily.InterNetwork)continue;
     byte[] v=a.Address.GetAddressBytes();
-    if(v[0]==10||v[0]==192&&v[1]==168||v[0]==172&&v[1]>=16&&v[1]<=31||v[0]==169&&v[1]==254)
-     adapters.Add(new Address{ip=a.Address,mask=a.IPv4Mask});
+    bool vpn=Radmin(dev.Name,dev.Description,a.Address);
+    if(vpn||v[0]==10||v[0]==192&&v[1]==168||v[0]==172&&v[1]>=16&&v[1]<=31||v[0]==169&&v[1]==254)
+     adapters.Add(new Address{ip=a.Address,mask=a.IPv4Mask,vpn=vpn});
    }
   }}catch(NetworkInformationException){}
+  adapter=Math.Max(0,adapters.FindIndex(a=>a.vpn));
   if(test)adapters.Add(new Address{ip=IPAddress.Loopback,mask=IPAddress.Parse("255.0.0.0")});
  }
  bool SameLan(IPAddress addr,Address local){
   if(addr.AddressFamily!=AddressFamily.InterNetwork||local.mask==null)return false;
   var x=addr.GetAddressBytes();var y=local.ip.GetAddressBytes();var m=local.mask.GetAddressBytes();
+  if((x[0]==26)!=local.vpn||m[0]!=255)return false;
   for(int i=0;i<4;i++)if((x[i]&m[i])!=(y[i]&m[i]))return false;
   return true;
  }
@@ -107,12 +115,17 @@ partial class Falha {
  }
  void JoinLan(){
   IPAddress addr;
+  if(!host)Interfaces();
+  if(roomIP.StartsWith("26.")&&!adapters.Any(a=>a.vpn)){
+   notice="Conecte o Radmin VPN à rede do anfitrião e tente novamente.";return;
+  }
   if(nick.Length==0||pin.Length!=6||!IPAddress.TryParse(roomIP,out addr)||roomIP.Split('.').Length!=4||!adapters.Any(a=>SameLan(addr,a))){
    notice="Confira o apelido, o IPv4 da rede local e os seis dígitos do código.";return;
   }
   online=true;host=false;page=3;notice="Conectando à sala…";
   try{
-   connecting=new TcpClient(AddressFamily.InterNetwork);
+   adapter=adapters.FindIndex(a=>SameLan(addr,a));
+   connecting=UsingRadmin?new TcpClient(new IPEndPoint(adapters[adapter].ip,0)):new TcpClient(AddressFamily.InterNetwork);
    pending=connecting.BeginConnect(addr,LanPort,null,null);deadline=netTime+5;
   }catch(SocketException){LeaveLan("Conexão indisponível. Confira o IP e a rede.");}
  }

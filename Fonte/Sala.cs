@@ -5,7 +5,7 @@ partial class Falha{
  int field;
  void OpenLan(){Interfaces();page=3;field=0;notice="";pin="";requested=1;actions.Clear();}
  bool ParseInvite(string val){
-  if(!val.StartsWith("FALHA 0.13.0  |  LAN  |  IPv4 "))return false;
+  if(!val.StartsWith("FALHA 0.13.1  |  LAN  |  IPv4 "))return false;
   string[] parts=val.Split('|');
   if(parts.Length!=4)return false;
   string addr=parts[2].Trim().Substring(5),code=parts[3].Trim();
@@ -47,11 +47,11 @@ partial class Falha{
  }
  void LanPage(){
   Rect(0,0,W,H,dark);Rect(0,0,W,86,0x10222b);
-  Txt("FALHA     /     REDE LOCAL",70,26,23,mint);
+  Txt("FALHA     /     LAN E RADMIN VPN",70,26,23,mint);
   Btn(970,20,238,46,online?(host?"ENCERRAR SALA":"SAIR DA SALA"):"VOLTAR",()=>{LeaveLan();page=0;});
   if(!online){
    Txt("Jogar com amigos",68,112,40);
-   Txt("De 2 a 8 jogadores na mesma rede. Sem bots. Cada equipe precisa de pelo menos uma pessoa.",70,178,18,dim);
+   Txt("De 2 a 8 jogadores sem bots. À distância, entrem na mesma rede do Radmin VPN antes de criar a sala.",70,178,18,dim);
    InputField(0,72,225,356,"SEU APELIDO",nick);
    Txt("SUA EQUIPE",493,225,15,dim);
    Btn(493,253,198,50,"ATAQUE",()=>requested=0,requested==0?1:0);
@@ -59,7 +59,7 @@ partial class Falha{
    Rect(72,342,537,278,panel);Rect(632,342,576,278,panel);
    Txt("Criar uma sala",96,363,27);
    Txt("SEU IPv4    /    CLIQUE PARA TROCAR DE REDE",96,415,14,dim);
-   Btn(96,443,486,50,LocalIp,()=>{if(adapters.Count>0)adapter=(adapter+1)%adapters.Count;else Interfaces();});
+   Btn(96,443,486,50,(UsingRadmin?"Radmin VPN   •   ":"")+LocalIp,()=>{if(adapters.Count>0)adapter=(adapter+1)%adapters.Count;else Interfaces();});
    Btn(96,531,486,58,"CRIAR SALA",HostLan,1,18);
    Txt("Entrar com código",657,363,27);
    InputField(1,658,415,306,"IPv4 DO ANFITRIÃO",roomIP);InputField(2,978,415,201,"CÓDIGO",pin);
@@ -67,7 +67,7 @@ partial class Falha{
   }else if(localSeat<0)Txt("Conectando…",71,164,38);
   else{
    Txt("Sala privada",68,111,40);
-   Txt("IPv4     "+(host?LocalIp:roomIP),72,184,23);
+   Txt((UsingRadmin?"Radmin VPN    ":"IPv4     ")+(host?LocalIp:roomIP),72,184,23);
    Txt("CÓDIGO     "+pin,540,184,23,mint);Txt(roster.Count(n=>n!=null)+" / 8   JOGADORES",985,188,18,dim);
    for(int t=0;t<2;t++){
     int x=72+t*579;Rect(x,246,557,260,panel);Txt(t==0?"ATAQUE":"DEFESA",x+22,266,19,t==0?orange:mint);
@@ -80,7 +80,7 @@ partial class Falha{
    }
    Btn(72,542,365,61,"TROCAR EQUIPE",()=>{if(host)SwitchSeat(null);else peers[0].Send(Packet(3,w=>{}));});
    if(host)Btn(451,542,267,61,"COPIAR CONVITE",()=>{
-    try{Clipboard.SetText("FALHA 0.13.0  |  LAN  |  IPv4 "+LocalIp+"  |  Código "+pin);notice="Convite copiado. Envie aos amigos na mesma rede.";}
+    try{Clipboard.SetText("FALHA 0.13.1  |  LAN  |  IPv4 "+LocalIp+"  |  Código "+pin);notice="Convite copiado. Envie apenas aos amigos da sua rede.";}
     catch(System.Runtime.InteropServices.ExternalException){notice="Use o IPv4 e o código exibidos acima.";}
    });
    if(host&&BothTeams())Btn(750,542,458,61,"INICIAR PARTIDA",StartLan,1,20);

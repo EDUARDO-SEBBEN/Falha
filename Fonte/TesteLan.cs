@@ -14,9 +14,14 @@ partial class Falha{
  }
  Falha ConnectTest(int seat,string code){
   var c=new Falha(true);for(int j=0;j<8;j++)c.pulses[j]=new Pulse();c.Interfaces();c.nick="Pessoa"+seat;c.requested=seat%2;
-  Assert(c.ParseInvite("FALHA 0.13.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
+  Assert(c.ParseInvite("FALHA 0.13.1  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
  }
  void CheckLan(){
+  var ip=System.Net.IPAddress.Parse("26.10.20.30");
+  Assert(Radmin("Ethernet","Famatech Radmin VPN Ethernet Adapter",ip)&&!Radmin("Ethernet","Generic",ip),"adaptador VPN");
+  var vpn=new Address{ip=ip,mask=System.Net.IPAddress.Parse("255.0.0.0"),vpn=true};
+  Assert(SameLan(System.Net.IPAddress.Parse("26.220.99.1"),vpn)&&!SameLan(System.Net.IPAddress.Parse("27.0.0.1"),vpn),"faixa VPN");
+  vpn.vpn=false;Assert(!SameLan(ip,vpn),"26 somente na VPN");
   var group=new List<Falha>();
   try{
    BackHome();OpenLan();adapter=adapters.Count-1;nick="Anfitriao";requested=0;Render("lan.png");
