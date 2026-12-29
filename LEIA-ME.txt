@@ -1,14 +1,18 @@
-﻿# FALHA • Terminal 07
+# FALHA • Terminal 07
 
 FPS para Windows. Ataque e defesa em partidas 4 × 4, treino e salas LAN sem bots.
 
 [Baixar para Windows](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Windows.zip) · [Projeto com Blender](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Completo.zip) · [Histórico](https://github.com/EDUARDO-SEBBEN/Falha/releases)
 
+## Versão 0.14.0
+LAN e Radmin com 15 s de compra, 70 s de ação e 45 s de C4. Após a 12ª rodada, as equipes invertem os lados e mantêm pontos, dinheiro e equipamento dos sobreviventes, exceto kits. Vence quem atingir 17 ou liderar ao fim de 24 rodadas. Empate em 12 a 12. A sala permanece aberta para revanche.
+Em Configurações > Controles, clique e pressione a tecla desejada. E abre ou fecha portas. Segure E para a C4. Z solta a arma, X coleta a mais próxima e troca a arma do mesmo tipo. Durante a compra, feche a loja com B para soltar armas. Clique direito no item marcado VENDER para receber seu preço de tabela, até o limite de 10.000 CR. Itens coletados ou trazidos da rodada anterior não têm devolução direta.
+
 ## Jogar
 Extraia o pacote para uma pasta gravável, mantenha os arquivos juntos e abra **Falha.exe** na raiz. Crie um atalho para esse arquivo. A v0.12 requer esta migração manual uma vez. Em LAN todos devem usar a mesma versão. Consulte JOGAR_LAN.txt.
 
 ## Jogar a distância com Radmin VPN
-Os dois jogadores precisam da v0.13.1 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
+Os dois jogadores precisam da v0.14.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
 Se o adaptador não aparecer, conecte a VPN e reabra o menu de LAN. A sala usa TCP 28761 no endereço escolhido. O processo que hospeda é Jogo.exe da pasta ativa A ou B. Não exponha essa porta no roteador.
 
 ## Atualizações
@@ -21,7 +25,7 @@ O indicador mostra a região atingida e a vida perdida. O campo de visão inicia
 No treino, use as teclas de 1 a 8 para percorrer Glock 17 Gen 5, Desert Eagle .50 AE, Kalashnikov AK-47, Colt M4A1 Carbine, Heckler & Koch MP5, FN P90, Accuracy International AWP e faca de combate.
 
 PARTIDA COM AMIGOS
-1. Todos usam a versão 0.13.1 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
+1. Todos usam a versão 0.14.0 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
 2. Quem vai hospedar informa seu apelido e escolhe Ataque ou Defesa. Confira o IPv4 local. Se aparecerem várias placas, clique no endereço até selecionar a rede dos amigos. Clique em Criar sala.
 3. Clique em Copiar convite e compartilhe o texto com os amigos. O próprio PC do anfitrião mantém a sala e também joga.
 4. Os amigos abrem Jogar em LAN, digitam o apelido, escolhem a equipe e colam o convite inteiro com Ctrl + V. Também podem digitar o IPv4 do anfitrião e o código de seis dígitos nos dois campos. Cliquem em Entrar na sala.
@@ -44,7 +48,7 @@ NOVIDADES DA 0.9   /   IMPACTOS, FUMAÇA E COR
 No menu, pressione 3 para treinar. Use F para lançar a granada. Ela cai, solta fumaça por 15 s e cobre a passagem em aproximadamente 2 s. A nuvem perde força nos 3,5 s finais. Atire através da nuvem e observe a abertura por cerca de meio segundo. A fumaça bloqueia a visão, mas permite disparos. F4 alterna o nível de detalhes e reduz a resolução do efeito.
 Para testar os materiais, atire nos muros de reboco, nas caixas de madeira e nas portas metálicas do Terminal. No treino, as paredes são de metal. O tratamento de cor é automático e preserva a interface.
 Veja as capturas em Imagens. Compare original e cor, expansao e cortina, passagem e smoke-baixo. Os três arquivos impacto mostram os materiais.
-O executável e os dados da 0.13.1 devem ficar na mesma pasta. Extraia para um diretório novo.
+O executável e os dados da 0.14.0 devem ficar na mesma pasta. Extraia para um diretório novo.
 
 RECURSOS DA 0.8
 Para reduzir luzes intermitentes antes de jogar, abra Configurações e clique em Clarão dos tiros. O botão alterna entre Normal, Reduzido e Desligado. A mudança afeta as armas do jogador e dos bots. Desligado mantém a fumaça. Outros efeitos visuais, como dano e explosões, continuam ativos.
