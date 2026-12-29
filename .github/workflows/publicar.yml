@@ -1,0 +1,35 @@
+name: Publicar FALHA para Windows
+on:
+  push:
+    branches: [main]
+    paths: [VERSAO]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: canal-estavel
+  cancel-in-progress: false
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar e validar os pacotes
+        shell: pwsh
+        run: ./compilar.ps1
+      - name: Publicar os quatro anexos no canal estável
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $version=(Get-Content VERSAO -Raw).Trim()
+          if($version -notmatch '^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$'){throw 'Versão inválida'}
+          $last=gh release view --json tagName -q .tagName
+          if($LASTEXITCODE -ne 0){throw 'Falha ao ler o canal'}
+          if($last -eq "v$version"){Write-Host 'Versão já publicada';exit 0}
+          if([version]$last.TrimStart('v') -gt [version]$version){throw 'Versão regressiva'}
+          gh release create "v$version" dist/Falha_Windows.zip dist/Falha_Completo.zip dist/Atualizacao.zip dist/estavel.txt --target $env:GITHUB_SHA --latest --title "FALHA v$version" --notes "Primeira instalação com Falha_Windows.zip. Quem já usa o atualizador pode clicar em Atualizar agora no menu."
+          if($LASTEXITCODE -ne 0){throw 'Publicação incompleta'}
+
