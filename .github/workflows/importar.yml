@@ -1,0 +1,23 @@
+name: Importar fontes do FALHA
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/importar.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir ZIP e importar arquivos
+        run: |
+          set -euo pipefail
+          test ! -d Fonte || exit 0
+          curl -fsSL --retry 3 https://github.com/EDUARDO-SEBBEN/Falha/releases/download/v0.13.0/Falha_Completo.zip -o "$RUNNER_TEMP/base.zip"
+          echo "7cfaa80427f54353062c8e6ea81736a9e4f44bfe68cc469271b701121dde3b23  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -oq "$RUNNER_TEMP/base.zip" 'Fonte/*' 'Launcher/*' 'dados/*' 'pecas/*' 'renders/*' 'Imagens/*' 'Terminal.blend' 'README.md' 'VERSAO' 'empacotar.py' 'compilar.ps1' 'LEIA-ME.txt' 'JOGAR_LAN.txt' 'TESTES.txt'
+          git add Fonte Launcher dados pecas renders Imagens Terminal.blend README.md VERSAO empacotar.py compilar.ps1 LEIA-ME.txt JOGAR_LAN.txt TESTES.txt
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "FALHA 0.13.0 - importar fontes, dados, arte e iniciador"
+          git push origin HEAD:main
