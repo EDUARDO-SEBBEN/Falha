@@ -1,0 +1,67 @@
+# FALHA • Terminal 07
+
+FPS para Windows. Ataque e defesa em partidas 4 × 4, treino e salas LAN sem bots.
+
+[Baixar para Windows](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Windows.zip) · [Projeto com Blender](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Completo.zip) · [Histórico](https://github.com/EDUARDO-SEBBEN/Falha/releases)
+
+## Jogar
+Extraia o pacote para uma pasta gravável, mantenha os arquivos juntos e abra **Falha.exe** na raiz. Crie um atalho para esse arquivo. A v0.12 requer esta migração manual uma vez. Em LAN todos devem usar a mesma versão. Consulte JOGAR_LAN.txt.
+
+## Atualizações
+Ao abrir o menu e a cada 30 minutos no menu inicial, o jogo consulta o canal estável. Também é possível clicar em Verificar. Atualizar agora baixa o pacote do jogo, confere tamanho e SHA-256, testa a inicialização, ativa a nova pasta e reinicia o jogo. Mais tarde mantém o aviso no rodapé. Sem internet o modo local continua disponível. O jogo não pede login. O código e as peças editáveis ficam fora do pacote de atualização.
+
+Se uma versão falhar logo ao abrir, o iniciador tenta a outra pasta. Para voltar manualmente, feche o jogo e troque A por B ou B por A em canal.txt se ambas existirem. O perfil fica em LocalAppData/Mezzold/Falha. O iniciador da raiz permanece estável. Mudanças incompatíveis no próprio iniciador exigiriam uma migração manual. O hash verifica integridade e a distribuição depende do controle da conta GitHub. Os executáveis não têm assinatura Authenticode.
+
+A área A usa laranja e a B usa turquesa. Há placas, letras no chão e um indicador na HUD ao entrar na área. Segure E parado por 5 s para plantar. O desarme continua em 4 s com kit e 8 s sem kit. O plantio ativa uma contagem própria de 45 s.
+O indicador mostra a região atingida e a vida perdida. O campo de visão inicial é 92 graus em 16:9. Configurações anteriores são preservadas. Ajuste com F7 e F8 ou restaure os padrões de configuração.
+No treino, use as teclas de 1 a 8 para percorrer Glock 17 Gen 5, Desert Eagle .50 AE, Kalashnikov AK-47, Colt M4A1 Carbine, Heckler & Koch MP5, FN P90, Accuracy International AWP e faca de combate.
+
+PARTIDA COM AMIGOS
+1. Todos usam a versão 0.13.0 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
+2. Quem vai hospedar informa seu apelido e escolhe Ataque ou Defesa. Confira o IPv4 local. Se aparecerem várias placas, clique no endereço até selecionar a rede dos amigos. Clique em Criar sala.
+3. Clique em Copiar convite e compartilhe o texto com os amigos. O próprio PC do anfitrião mantém a sala e também joga.
+4. Os amigos abrem Jogar em LAN, digitam o apelido, escolhem a equipe e colam o convite inteiro com Ctrl + V. Também podem digitar o IPv4 do anfitrião e o código de seis dígitos nos dois campos. Cliquem em Entrar na sala.
+5. Confiram os nomes. Trocar equipe permite mudar de lado antes do início se houver vaga. Se todos estiverem do mesmo lado, alguém precisa trocar. O anfitrião clica em Iniciar partida. A entrada fecha ao iniciar.
+6. De 2 a 8 jogadores, até 4 por lado. Pode ser 1 contra 1, 2 contra 2, 3 contra 3 ou times diferentes. As vagas ficam vazias. As opções 1 e 2 do menu continuam sendo partidas solo com bots.
+
+DURANTE O JOGO
+B fecha e reabre a loja nos primeiros 15 s. A base libera após esses 15 s. A rodada dura 130 s e o relógio da C4 dura 45 s após o plantio. WASD move, Shift corre, C agacha, espaço pula. Botões esquerdo e direito atiram e miram. R recarrega. Use a roda ou 1, 2 e 3 para trocar de arma. G e F lançam granadas compradas. E planta ou desarma. Tab mostra o placar.
+Esc libera o mouse e abre o menu sem interromper o relógio. Se alguém sair, ninguém assume o lugar. Se uma equipe perder todos os participantes ou o anfitrião sair, a sala fecha. Para um amigo voltar, crie outra sala. O placar LAN vale durante a sessão e não entra no histórico de bots.
+
+DESEMPENHO
+Configurações > Mostrar FPS no canto superior direito. O botão também salva a escolha. F1 alterna o indicador durante o jogo. O número em ms é o tempo médio por quadro. Quanto menor, melhor. Para 60 FPS, a referência é 16,7 ms. Para aliviar o custo da fumaça, use F4 para alternar os detalhes e F12 para mudar o tamanho da janela. F11 alterna tela cheia.
+
+SE NÃO CONECTAR
+Confiram se todos estão no mesmo segmento IPv4, se a sala ainda está aberta, se o anfitrião escolheu a placa correta e se o código está atualizado. A conexão usa TCP 28761 no endereço local selecionado. O PC do anfitrião precisa aceitar a conexão do Falha.exe pela rede local. Redes de convidados podem isolar os dispositivos. Não é necessário expor a porta à internet. O endereço 127.0.0.1 das imagens de diagnóstico é para testes no mesmo computador.
+O código controla a entrada e não criptografa a partida. Não há jogo via internet, reconexão em andamento, migração do anfitrião, matchmaking nem serviço externo.
+
+
+NOVIDADES DA 0.9   /   IMPACTOS, FUMAÇA E COR
+No menu, pressione 3 para treinar. Use F para lançar a granada. Ela cai, solta fumaça por 15 s e cobre a passagem em aproximadamente 2 s. A nuvem perde força nos 3,5 s finais. Atire através da nuvem e observe a abertura por cerca de meio segundo. A fumaça bloqueia a visão, mas permite disparos. F4 alterna o nível de detalhes e reduz a resolução do efeito.
+Para testar os materiais, atire nos muros de reboco, nas caixas de madeira e nas portas metálicas do Terminal. No treino, as paredes são de metal. O tratamento de cor é automático e preserva a interface.
+Veja as capturas em Imagens. Compare original e cor, expansao e cortina, passagem e smoke-baixo. Os três arquivos impacto mostram os materiais.
+O executável e os dados da 0.13.0 devem ficar na mesma pasta. Extraia para um diretório novo.
+
+RECURSOS DA 0.8
+Para reduzir luzes intermitentes antes de jogar, abra Configurações e clique em Clarão dos tiros. O botão alterna entre Normal, Reduzido e Desligado. A mudança afeta as armas do jogador e dos bots. Desligado mantém a fumaça. Outros efeitos visuais, como dano e explosões, continuam ativos.
+No treino, pressione 7 e dispare com a AWP. Observe o recuo, a volta da câmera e a ejeção à direita. Segure o botão direito para a luneta voltar após o ciclo de 1,12 s. A respiração é visual. A AWP usa o centro da mira inclusive sem zoom. As outras armas conservam a dispersão da 0.7.
+Em Imagens, compare clarao, reduzido e sem-luz, depois alavanca e capsula. Veja bot-corredor e cruzado para os disparos dos bots.
+
+PRIMEIRO TESTE
+1. Escolha 3 no menu e comece pelo campo de treino. Use a roda do mouse nos dois sentidos para percorrer as oito opções. 7 seleciona o rifle branco e laranja, 8 seleciona a faca. T reinicia.
+2. Com a AK-47 ou M4A1, dê um clique curto. Depois mantenha o botão esquerdo pressionado para rajadas de três tiros com uma breve pausa entre séries. O recuo acumula e a precisão piora com o movimento. A mira dinâmica mostra a dispersão. O clique inicial é imediato quando a arma está pronta. A repetição começa após 155 ms e respeita a cadência. Pistolas e rifle de precisão repetem no ritmo próprio.
+3. Segure o botão direito para mirar. Experimente o zoom da AWP. R recarrega, V inspeciona. A faca usa o botão esquerdo para um golpe curto.
+4. Use Esc, volte ao menu e escolha 1 para ataque ou 2 para defesa. Com 4.000 CR compre Desert Eagle e AK-47. Restam 1.050 CR. B fecha a loja. Alterne no scroll ou use 1 para a arma principal, 2 para a pistola e 3 para a faca. Você pode ter uma arma de cada categoria de porte e a faca é gratuita. Fuzis, submetralhadoras e AWP ocupam o mesmo espaço principal.
+5. F11 alterna tela cheia no monitor atual. F12 alterna tamanhos de janela. A cena usa a proporção do monitor. A interface fica centralizada para preservar círculos e texto. Em configurações, ajuste FOV e sensibilidade. F1 exibe FPS, F2 dificuldade, F3 limite de FPS e F4 nível de detalhe.
+
+MOVIMENTO E PARTIDA
+WASD move, Shift + W corre, Q anda silenciosamente, C ou Ctrl agacha, espaço pula. As dimensões e massas de jogo são parâmetros de balanceamento. O porte da arma em uso altera a velocidade. A faca é a opção mais leve. G lança a explosiva e F a fumaça se adquiridas.
+A base fica travada durante os 15 s de compra. A rodada dura 130 s após a liberação. Pare no círculo A ou B e segure E por 5 s. Após o plantio há 45 s para desarmar. Na defesa, segure E junto à C4 por 4 s com kit ou 8 s sem kit. Tab mostra o placar acumulado. As preferências e o histórico local continuam na pasta Mezzold\Falha de LocalAppData.
+
+ECONOMIA DO JOGADOR
+Limite de 10.000 CR. Vitória rende 3.000 e a sequência adiciona 100 por vitória após a primeira até 300 adicionais. Derrota rende 1.500, 1.850, 2.200 ou 2.550. Se o ataque plantar e perder, recebe 300 adicionais. A ação individual de plantar ou desarmar rende 300. Assistência rende 100 a partir de 25 de dano ao alvo eliminado por aliado.
+Baixa com faca vale 800, pistola 325, fuzil 250, submetralhadora 400 e AWP 150. Baixas por granada usam a categoria empunhada na explosão. O saldo é aplicado após a rodada. Quem sobreviver conserva equipamentos. A loja calcula a diferença e identifica crédito com sinal de mais. A troca de arma conservada da rodada anterior considera 55% do preço de tabela. As demais trocas de armas na mesma compra consideram o valor integral. Os bots têm orçamento simplificado.
+
+CONTEÚDO
+pecas contém 24 modelos em metros, em GLB e Blender. renders contém as imagens de estúdio. Imagens contém capturas do jogo e do diagnóstico. Fonte contém o código C#, scripts para Blender e a interface opcional de Three.js. O arquivo Terminal.blend é o modelo simplificado para bake estático. Em dados estão as malhas compactadas para execução, mapas de material, sondas e iluminação. Consulte TESTES.txt para limites e validação.
+
