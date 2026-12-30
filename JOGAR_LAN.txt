@@ -4,7 +4,29 @@ FPS para Windows. Ataque e defesa em partidas 4 × 4, treino e salas LAN sem bot
 
 [Baixar para Windows](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Windows.zip) · [Projeto com Blender](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Completo.zip) · [Histórico](https://github.com/EDUARDO-SEBBEN/Falha/releases)
 
-## Versão 0.16.0
+## Versão 0.17.0 — Arsenal & Imersão
+
+### Compra
+- O Arsenal flutua sobre a partida durante os 15 segundos da base. Use B (ou a tecla remapeada) para abrir e fechar, Esc para fechar e Tab para o placar. A contagem muda de cor nos cinco segundos finais.
+- Selecione a categoria com 1 a 6. Clique no item, use F1 a F3 conforme o cartão ou Enter sobre a seleção. Fora da loja, as teclas de função continuam disponíveis para as opções de jogo.
+- Clique direito vende itens elegíveis comprados na rodada. A previsão de saldo mostra o custo líquido após trocas. R repete as compras válidas da última rodada, priorizando arma principal, pistola, proteção, kit e granadas. Itens já possuídos, exclusivos do outro time ou acima do saldo são ignorados. Na LAN, o anfitrião valida cada pedido. A troca de lado mantém a restrição do kit.
+- Os atributos usam os parâmetros do jogo. Alcance é a distância até restarem 80% do dano inicial. Cadência nominal usa o intervalo entre tiros, antes das pausas de rajada, do ferrolho e da recarga. Velocidade é o multiplicador da arma sobre a velocidade básica. A munição é a de uma compra nova.
+- O Blender gera 14 ilustrações originais transparentes. As armas vêm dos modelos do jogo. Os coletes, capacete e kit são ilustrações 3D próprias para o inventário. A faca já vem equipada, o capacete acompanha o colete II. Não há categoria de pesadas. Para recriar o pacote local, use Blender 5.3 na raiz com blender -b --python-exit-code 1 -P Fonte/arsenal.py. O carregamento de dados/arsenal.bin ocorre na inicialização.
+
+### Áudio
+- Nove perfis de piso com seis variações sintetizadas por perfil, alternância de pés, ruído de tecido, cadência por deslocamento, impulso e aterrissagem. O Terminal combina altura da passarela, vegetação e poças com zonas acústicas para outros pisos. As zonas são aproximações da superfície visual.
+- O áudio usa estéreo com atenuação, panorâmica e filtro por direção, altura e obstruções. Não há simulação binaural por HRTF. Há 32 vozes reutilizáveis, com prioridade para a C4. O áudio já enviado ao dispositivo tem a latência dos buffers do Windows.
+- E inicia o desarme. Solte para cancelar e manter o clique inicial audível. O anfitrião distribui o clique, a manipulação, a interrupção e a confirmação. O kit leva 4 segundos, sem kit são 8 segundos e a C4 continua com 45 segundos.
+- Em Configurações → Áudio ajuste o nível geral e sete grupos, escolha a saída do Windows e teste a posição com fones. O jogo não tem trilha musical de menu.
+
+### Vídeo e desempenho
+- A primeira execução usa tela cheia sem bordas nativa. Alt + Enter ou F11 alterna entre janela e sem bordas. F12 alterna tamanhos em janela. Confirme com Enter ou reverta com Esc em até 15 segundos.
+- Configurações → Vídeo permite escolher monitor, janela, sem bordas e modo exclusivo conforme suporte do Windows. A frequência é selecionável em modo exclusivo. A janela respeita a área útil. V-Sync depende do driver OpenGL. A escala de 50 a 100% afeta a cena, mantendo a resolução do HUD. O fundo do Arsenal não usa desfoque.
+- O jogo reutiliza a base do radar e a textura do HUD quando os dados visíveis permanecem iguais. A fumaça simples também usa a GPU na qualidade baixa se houver suporte. Os outros casos mantêm o cálculo anterior.
+- A partida local funciona sem internet. O atualizador consulta o GitHub quando há conexão. Todos os participantes da LAN devem atualizar para a mesma versão devido ao protocolo de áudio e compra.
+- Testes adicionais com Jogo.exe --test17. Consulte TESTES.txt. Capturas disponíveis em Imagens/arsenal17.png, Imagens/video17.png e Imagens/audio17.png.
+
+## Atualização anterior • 0.16.0
 Terminal 07 recebeu chanfros, normais suavizadas, objetos com níveis de detalhe, marcas e vegetação junto às paredes. A luz solar pré-calculada complementa o mapa de luz indireta. O modo Alto usa mapas de normal e rugosidade no reboco próximo, oclusão em espaço de tela e brilho leve com GLSL. O modo Baixo evita esses passes. Curva de cor inspirada em ACES no caminho GLSL. Para reconstruir os novos dados com Blender 5.3, execute blender -b --python-exit-code 1 -P Fonte/terminal16.py na raiz antes de compilar. O script utiliza Terminal.blend e os materiais do próprio projeto.
 
 ## Multiplayer
@@ -18,7 +40,7 @@ Em Configurações > Controles, clique e pressione a tecla desejada. E abre ou f
 Extraia o pacote para uma pasta gravável, mantenha os arquivos juntos e abra **Falha.exe** na raiz. Crie um atalho para esse arquivo. A v0.12 requer esta migração manual uma vez. Em LAN todos devem usar a mesma versão. Consulte JOGAR_LAN.txt.
 
 ## Jogar a distância com Radmin VPN
-Os dois jogadores precisam da v0.16.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
+Os dois jogadores precisam da v0.17.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
 Se o adaptador não aparecer, conecte a VPN e reabra o menu de LAN. A sala usa TCP 28761 no endereço escolhido. O processo que hospeda é Jogo.exe da pasta ativa A ou B. Não exponha essa porta no roteador.
 
 ## Atualizações
@@ -31,7 +53,7 @@ O indicador mostra a região atingida e a vida perdida. O campo de visão inicia
 No treino, use as teclas de 1 a 8 para percorrer Glock 17 Gen 5, Desert Eagle .50 AE, Kalashnikov AK-47, Colt M4A1 Carbine, Heckler & Koch MP5, FN P90, Accuracy International AWP e faca de combate.
 
 PARTIDA COM AMIGOS
-1. Todos usam a versão 0.16.0 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
+1. Todos usam a versão 0.17.0 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
 2. Quem vai hospedar informa seu apelido e escolhe Ataque ou Defesa. Confira o IPv4 local. Se aparecerem várias placas, clique no endereço até selecionar a rede dos amigos. Clique em Criar sala.
 3. Clique em Copiar convite e compartilhe o texto com os amigos. O próprio PC do anfitrião mantém a sala e também joga.
 4. Os amigos abrem Jogar em LAN, digitam o apelido, escolhem a equipe e colam o convite inteiro com Ctrl + V. Também podem digitar o IPv4 do anfitrião e o código de seis dígitos nos dois campos. Cliquem em Entrar na sala.

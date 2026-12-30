@@ -1,3 +1,57 @@
+﻿FALHA 0.17.0  /  ARSENAL & IMERSÃO
+30/12/2026 • Diagnóstico do executável Windows
+
+PASSOU   Jogo.exe --test17
+Carregamento de 14 imagens em três tamanhos. Seis categorias e preços líquidos dos itens compráveis com 4.000 CR. A Glock inicial é gratuita. Bloqueio por saldo e equipe. Clique de compra sem armar tiro. Recompra parcial. Fechamento automático da loja. Testes de 4:3, 16:10, ultrawide, escala e preferências. Evento de Alt + Enter simulado, retorno a janela, reversão com prazo forçado e eventos de perda e recuperação de foco. Teste lógico de superfícies, alternância de pés, pulo, saída silenciada, prioridades, clique, interrupção e término do desarme.
+
+PASSOU   Jogo.exe --test e --test-lan
+240 rodadas com bots. Economia, armas, HUD, C4 e espectador. LAN local 1x1 e 4x4. Na simulação LAN, o convidado iniciou e cancelou um desarme, recebeu apenas um clique inicial e parou o som de ferramentas. Após reiniciar e concluir, o teste verificou o resultado e a remoção dos bipes. O teste do mixer verifica canais e estado interno, sem avaliação auditiva.
+
+DESEMPENHO   Terminal 07 em loopback
+Dois ensaios por versão, sete clientes parados e o anfitrião desenhando a cena. Cada ensaio mede 100 quadros após dez de aquecimento, com glFinish. A tabela mostra a média dos tempos médios e a variação de FPS equivalente. O teste não ativa o dispositivo de áudio físico. O reaproveitamento do HUD favorece o cenário parado. Não extrapolar para combate em movimento, rede real ou PCs diferentes.
+
+Resolução / qualidade / fumaça       0.16 (ms)    0.17 (ms)     FPS (%)
+1152x648 / Alto / sem                  10.315       7.910       30.4%
+1152x648 / Alto / com                  10.405       7.860       32.4%
+1152x648 / Baixo / com                 13.520       7.610       77.7%
+1920x1080 / Alto / sem                  9.860       9.405        4.8%
+1920x1080 / Alto / com                 10.205       9.510        7.3%
+1920x1080 / Baixo / com                14.435       8.115       77.9%
+
+PENDÊNCIAS DE VALIDAÇÃO FÍSICA
+Testar Alt + Tab real, confinamento do cursor em janela ativa, múltiplos monitores, modo exclusivo, V-Sync e frequências de outros drivers, troca de saída com fones, direção e altura por audição, rede entre computadores e desempenho em combate. A sincronização de LAN depende da latência do anfitrião.
+
+Para validar o atualizador execute Jogo.exe --test-update dist após compilar. O teste confere manifesto local, rejeição de pacotes inválidos, extração e troca de canal. A notificação real em outra máquina depende da versão instalada e do acesso ao GitHub.
+
+REGISTROS 0.16.0
+Alto | Terminal 4x4 local sem smoke | 1152x648 | média 10,39 ms | p95 13,47 ms
+Alto | Terminal 4x4 local com smoke | 1152x648 | média 10,70 ms | p95 14,23 ms
+Baixo | Terminal 4x4 local com smoke | 1152x648 | média 12,77 ms | p95 14,59 ms
+Alto | Terminal 4x4 local sem smoke | 1920x1080 | média 9,54 ms | p95 10,98 ms
+Alto | Terminal 4x4 local com smoke | 1920x1080 | média 9,84 ms | p95 11,71 ms
+Baixo | Terminal 4x4 local com smoke | 1920x1080 | média 13,86 ms | p95 15,76 ms
+Alto | Terminal 4x4 local sem smoke | 1152x648 | média 10,24 ms | p95 13,49 ms
+Alto | Terminal 4x4 local com smoke | 1152x648 | média 10,11 ms | p95 13,71 ms
+Baixo | Terminal 4x4 local com smoke | 1152x648 | média 14,27 ms | p95 16,55 ms
+Alto | Terminal 4x4 local sem smoke | 1920x1080 | média 10,18 ms | p95 13,18 ms
+Alto | Terminal 4x4 local com smoke | 1920x1080 | média 10,57 ms | p95 13,40 ms
+Baixo | Terminal 4x4 local com smoke | 1920x1080 | média 15,01 ms | p95 16,74 ms
+
+REGISTROS 0.17.0
+Alto | Terminal 4x4 local sem smoke | 1152x648 | média 7,81 ms | p95 10,47 ms
+Alto | Terminal 4x4 local com smoke | 1152x648 | média 8,10 ms | p95 11,18 ms
+Baixo | Terminal 4x4 local com smoke | 1152x648 | média 7,75 ms | p95 10,55 ms
+Alto | Terminal 4x4 local sem smoke | 1920x1080 | média 9,57 ms | p95 13,08 ms
+Alto | Terminal 4x4 local com smoke | 1920x1080 | média 9,38 ms | p95 12,08 ms
+Baixo | Terminal 4x4 local com smoke | 1920x1080 | média 7,70 ms | p95 9,34 ms
+Alto | Terminal 4x4 local sem smoke | 1152x648 | média 8,01 ms | p95 11,39 ms
+Alto | Terminal 4x4 local com smoke | 1152x648 | média 7,62 ms | p95 9,07 ms
+Baixo | Terminal 4x4 local com smoke | 1152x648 | média 7,47 ms | p95 9,42 ms
+Alto | Terminal 4x4 local sem smoke | 1920x1080 | média 9,24 ms | p95 12,15 ms
+Alto | Terminal 4x4 local com smoke | 1920x1080 | média 9,64 ms | p95 12,48 ms
+Baixo | Terminal 4x4 local com smoke | 1920x1080 | média 8,53 ms | p95 11,41 ms
+
+HISTÓRICO DE TESTES
 FALHA 0.16.0  /  TERMINAL 07
 
 VALIDAÇÃO
