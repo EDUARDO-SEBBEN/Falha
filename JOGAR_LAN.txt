@@ -4,7 +4,10 @@ FPS para Windows. Ataque e defesa em partidas 4 × 4, treino e salas LAN sem bot
 
 [Baixar para Windows](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Windows.zip) · [Projeto com Blender](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Completo.zip) · [Histórico](https://github.com/EDUARDO-SEBBEN/Falha/releases)
 
-## Versão 0.15.0
+## Versão 0.16.0
+Terminal 07 recebeu chanfros, normais suavizadas, objetos com níveis de detalhe, marcas e vegetação junto às paredes. A luz solar pré-calculada complementa o mapa de luz indireta. O modo Alto usa mapas de normal e rugosidade no reboco próximo, oclusão em espaço de tela e brilho leve com GLSL. O modo Baixo evita esses passes. Curva de cor inspirada em ACES no caminho GLSL. Para reconstruir os novos dados com Blender 5.3, execute blender -b --python-exit-code 1 -P Fonte/terminal16.py na raiz antes de compilar. O script utiliza Terminal.blend e os materiais do próprio projeto.
+
+## Multiplayer
 Após a queda em terceira pessoa na LAN, acompanhe aliados vivos em primeira pessoa. Use o scroll, os botões esquerdo e direito ou as teclas de virar para mudar de aliado. Se ele sair ou morrer, a câmera passa ao próximo. Sem aliados, aguarde a próxima rodada. As duas equipes precisam usar a mesma versão.
 O jogo reaproveita geometria estática e buffers de imagem. Qualidade, resolução e regras da partida foram mantidas.
 
@@ -15,7 +18,7 @@ Em Configurações > Controles, clique e pressione a tecla desejada. E abre ou f
 Extraia o pacote para uma pasta gravável, mantenha os arquivos juntos e abra **Falha.exe** na raiz. Crie um atalho para esse arquivo. A v0.12 requer esta migração manual uma vez. Em LAN todos devem usar a mesma versão. Consulte JOGAR_LAN.txt.
 
 ## Jogar a distância com Radmin VPN
-Os dois jogadores precisam da v0.15.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
+Os dois jogadores precisam da v0.16.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
 Se o adaptador não aparecer, conecte a VPN e reabra o menu de LAN. A sala usa TCP 28761 no endereço escolhido. O processo que hospeda é Jogo.exe da pasta ativa A ou B. Não exponha essa porta no roteador.
 
 ## Atualizações
@@ -28,7 +31,7 @@ O indicador mostra a região atingida e a vida perdida. O campo de visão inicia
 No treino, use as teclas de 1 a 8 para percorrer Glock 17 Gen 5, Desert Eagle .50 AE, Kalashnikov AK-47, Colt M4A1 Carbine, Heckler & Koch MP5, FN P90, Accuracy International AWP e faca de combate.
 
 PARTIDA COM AMIGOS
-1. Todos usam a versão 0.15.0 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
+1. Todos usam a versão 0.16.0 na mesma rede local, por cabo ou Wi-Fi. Usem uma rede de confiança com comunicação entre os dispositivos. Pressionem 4 no menu ou escolham Jogar em LAN.
 2. Quem vai hospedar informa seu apelido e escolhe Ataque ou Defesa. Confira o IPv4 local. Se aparecerem várias placas, clique no endereço até selecionar a rede dos amigos. Clique em Criar sala.
 3. Clique em Copiar convite e compartilhe o texto com os amigos. O próprio PC do anfitrião mantém a sala e também joga.
 4. Os amigos abrem Jogar em LAN, digitam o apelido, escolhem a equipe e colam o convite inteiro com Ctrl + V. Também podem digitar o IPv4 do anfitrião e o código de seis dígitos nos dois campos. Cliquem em Entrar na sala.
