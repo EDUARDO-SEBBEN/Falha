@@ -1,4 +1,15 @@
-﻿FALHA 0.17.0  /  ARSENAL & IMERSÃO
+﻿FALHA 0.18.0 • Ensaios de regressão
+
+Jogo.exe --test executa CheckPassos e CheckCarga em Fonte/Carga.cs e os testes de LAN em Fonte/TesteLan.cs.
+- Reproduzir a transição da compra para a ação com mixer em memória nas duas equipes, exercitar 9 pisos × 6 sons, separar o evento da explosão e rejeitar índice inválido.
+- Testar Q com movimento, soltura simultânea, inércia sem som e retomada com W. Verificar emissão dos eventos de rede.
+- Conferir posse única, 4 para soltar, bloqueio de plantio sem posse, bloqueio de CT, bot coletando, morte, transferência, porta, plantio e reinício.
+- Na LAN, testar sincronização 4x4, troca de lado, coleta e descarte por convidado e queda por desconexão. Verificar migração das teclas antigas.
+- Validar o menu de compras com --test17 e a atualização com --test-update dist após compilar.
+Os ensaios usam LAN em loopback e áudio em memória. Não substituem uma partida entre máquinas físicas pelo Radmin.
+
+HISTÓRICO
+FALHA 0.17.0  /  ARSENAL & IMERSÃO
 30/12/2026 • Diagnóstico do executável Windows
 
 PASSOU   Jogo.exe --test17

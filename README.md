@@ -4,6 +4,17 @@ FPS para Windows. Ataque e defesa em partidas 4 × 4, treino e salas LAN sem bot
 
 [Baixar para Windows](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Windows.zip) · [Projeto com Blender](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Completo.zip) · [Histórico](https://github.com/EDUARDO-SEBBEN/Falha/releases)
 
+## Versão 0.18.0 — Passos silenciosos e C4
+
+Correção do encerramento ao terminar os 15 segundos de compras. O banco do mixer agora contém todas as 54 variações de passos. O som da explosão da C4 tem identificador próprio, separado dos passos no cascalho.
+
+- Segure Q para caminhar devagar sem emitir passos, inclusive na LAN. A caminhada silenciosa tem prioridade sobre a corrida. Saltar, aterrissar, atirar e recarregar continuam audíveis.
+- Há uma única C4 por rodada. Em LAN o portador inicial alterna entre atacantes conectados. Contra bots, o jogador humano começa com a C4 quando joga de TR.
+- Feche a loja com B ou Esc. Com a C4 no inventário, pressione 4 para soltar sem trocar de arma. Aproxime-se e use X para pegar. A C4 tem prioridade sobre armas no chão. Z continua soltando armas. Na loja, 4 continua selecionando a categoria Precisão.
+- Apenas o portador pode plantar segurando E no A ou B. Morte ou saída do portador deixa a C4 no chão enquanto a sala continua ativa. Os CTs não podem coletá-la. Os bots atacantes podem recuperá-la.
+- O radar do ataque indica a C4 em amarelo. Os controles podem ser alterados em Configurações → Controles. Se 4 já estava em uso, confira a tecla atribuída a Soltar C4.
+- Todos os participantes da LAN e do Radmin precisam atualizar para a mesma versão. O novo protocolo sincroniza o portador, a posição do item e os códigos de áudio.
+
 ## Versão 0.17.0 — Arsenal & Imersão
 
 ### Compra
@@ -40,7 +51,7 @@ Em Configurações > Controles, clique e pressione a tecla desejada. E abre ou f
 Extraia o pacote para uma pasta gravável, mantenha os arquivos juntos e abra **Falha.exe** na raiz. Crie um atalho para esse arquivo. A v0.12 requer esta migração manual uma vez. Em LAN todos devem usar a mesma versão. Consulte JOGAR_LAN.txt.
 
 ## Jogar a distância com Radmin VPN
-Os dois jogadores precisam da v0.17.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
+Os dois jogadores precisam da v0.18.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
 Se o adaptador não aparecer, conecte a VPN e reabra o menu de LAN. A sala usa TCP 28761 no endereço escolhido. O processo que hospeda é Jogo.exe da pasta ativa A ou B. Não exponha essa porta no roteador.
 
 ## Atualizações
@@ -52,5 +63,5 @@ Se uma versão falhar logo ao abrir, o iniciador tenta a outra pasta. Para volta
 No Windows com .NET Framework 4.8 e Python 3, execute compilar.ps1 com PowerShell na raiz do projeto. Os pacotes ficam em dist. Para testar, execute Jogo.exe com --test e depois --test-update dist. Os testes gráficos precisam de OpenGL. A pasta Fonte inclui os geradores Blender. O jogo usa os arquivos otimizados de dados.
 
 ## Publicar
-Prepare uma versão numérica crescente no formato 0.17.0. Atualize VERSAO, VersionName em Fonte/Atualizacao.cs e os rótulos de versão em Falha.cs, Interface.cs, Sala.cs e TesteLan.cs. Se a comunicação LAN mudar, ajuste Protocol em Rede.cs. Mantenha a versão de simulação de TesteUpdate.cs superior à atual. Compile, teste e envie a alteração de VERSAO com o código para main. O fluxo publicar.yml compila e publica o jogo, o projeto, a atualização e o manifesto. Commits comuns não notificam os jogadores. Não edite anexos de versões publicadas. Corrija em versão superior.
+Prepare uma versão numérica crescente no formato 0.18.0. Atualize VERSAO, VersionName em Fonte/Atualizacao.cs e os rótulos de versão em Falha.cs, Interface.cs, Sala.cs e TesteLan.cs. Se a comunicação LAN mudar, ajuste Protocol em Rede.cs. Mantenha a versão de simulação de TesteUpdate.cs superior à atual. Compile, teste e envie a alteração de VERSAO com o código para main. O fluxo publicar.yml compila e publica o jogo, o projeto, a atualização e o manifesto. Commits comuns não notificam os jogadores. Não edite anexos de versões publicadas. Corrija em versão superior.
 
