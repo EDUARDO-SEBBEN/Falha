@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using M=System.Math;
 partial class Falha {
  const int LanPort=28761;
- const int Protocol=1500;
+ const int Protocol=1700;
  class LanPeer {
   public Socket sock;public int seat=-1,count,offset;public double seen;
   public byte[] rx=new byte[65536];

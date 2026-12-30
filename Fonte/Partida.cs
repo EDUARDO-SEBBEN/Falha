@@ -52,7 +52,7 @@ partial class Falha {
  int Backup(Unit p){return p.primary>=0?p.primary:p.pistol>=0?p.pistol:7;}
  void Interact(Unit p,int cmd){
   if(training||p.hp<=0||finish>0||p.use>0)return;
-  if(cmd==25){if(!CanUse(p))ToggleDoor(p);return;}
+  if(cmd==25){if(!CanUse(p))ToggleDoor(p);else if(p.side==1&&p.throwTime<=0&&p.z==0&&Math.Abs(p.vx)+Math.Abs(p.vy)<.1&&!p.click17){Sound(15,p);p.click17=true;}return;}
   if(p.throwTime>0||p.bolt>0)return;
   Pickup obj=cmd==27?Nearby(p):null;
   if(cmd==27&&obj==null)return;

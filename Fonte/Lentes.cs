@@ -69,7 +69,7 @@ void main(){
   useProgram(material16);aoPixels(viewport16,1f/vw,1f/vh);
  }
  void ContactPass(){
-  if(!detail||occlusion16==0||!gradeOn)return;
+  if(occlusion16==0||!gradeOn)return; if(!detail){if(fogShader==0)return;bool smoke=false;foreach(var fx in effects)if(fx.kind==2)smoke=true;if(!smoke)return;}
   glBindTexture(3553,68);
   if(depthW!=vw||depthH!=vh){
    glTexParameteri(3553,10242,33071);glTexParameteri(3553,10243,33071);
@@ -78,7 +78,7 @@ void main(){
    depthW=vw;depthH=vh;
   }
   glCopyTexSubImage2D(3553,0,0,0,0,0,vw,vh);
-  if(glGetError()!=0){occlusion16=0;return;}
+  if(glGetError()!=0){occlusion16=0;return;}if(!detail)return;
   glMatrixMode(5889);glPushMatrix();glMatrixMode(5888);glPushMatrix();Flat();
   glDisable(2929);glEnable(3042);glEnable(3553);useProgram(occlusion16);aoPixels(aoSize,1f/vw,1f/vh);
   glBegin(7);glTexCoord2d(0,0);glVertex3d(-1,-1,0);glTexCoord2d(1,0);glVertex3d(1,-1,0);

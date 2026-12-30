@@ -14,7 +14,7 @@ partial class Falha{
  }
  Falha ConnectTest(int seat,string code){
   var c=new Falha(true);for(int j=0;j<8;j++)c.pulses[j]=new Pulse();c.Interfaces();c.nick="Pessoa"+seat;c.requested=seat%2;
-  Assert(c.ParseInvite("FALHA 0.16.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
+  Assert(c.ParseInvite("FALHA 0.17.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
  }
  void CheckLan(){
   var ip=System.Net.IPAddress.Parse("26.10.20.30");
@@ -64,8 +64,13 @@ partial class Falha{
    c.Equip(7);Exchange(group);Assert(c.me.gun==7,"equipar faca");
    c.Equip(2);Exchange(group);Assert(c.me.gun==2,"equipar fuzil");
    Use(me,5,true);Exchange(group);Assert(c.bomb!=null&&c.fuse==45,"bomba");
+   c.mixer=new Mixer(true);c.Request(25);c.keys.Add(Keys.E);Exchange(group);
+   for(int k=0;k<52;k++)TickGame(.01);Exchange(group);
+   Assert(c.mixer.Count17(15)==1&&c.mixer.Count17(17)==1,"clique único na LAN");
+   c.keys.Clear();Exchange(group);TickGame(.01);Exchange(group);
+   Assert(c.me.use==0&&c.mixer.Count17(15)==1&&c.mixer.Count17(17)==0,"fake LAN");
    c.keys.Add(Keys.E);Exchange(group);for(int k=0;k<402;k++)TickGame(.01);Exchange(group);
-   Assert(c.score[1]==1&&c.finish>0&&c.totals[4].defuse==1,"desarme "+c.notice);
+   Assert(c.mixer.Count17(19)==1&&c.mixer.Count17(3)==0,"fim LAN");c.mixer.Dispose();c.mixer=null;Assert(c.score[1]==1&&c.finish>0&&c.totals[4].defuse==1,"desarme "+c.notice);
    for(int k=0;k<410;k++)TickGame(.01);Exchange(group);
    Assert(c.round==2&&c.me.kit&&c.money==4200&&c.shop,"rodada e saldo "+c.money);
    Buy(11);shop=false;elapsed=16;all[4].x=me.x=5.5;me.y=all[4].y=14.4;me.a=Math.PI/2;

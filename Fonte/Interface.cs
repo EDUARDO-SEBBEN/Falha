@@ -104,7 +104,7 @@ partial class Falha{
  Reticle(b+137,570,0);Reticle(b+412,570,16);
  Txt("PARADO",b+137,605,13,white,true);Txt("EM MOVIMENTO",b+412,605,13,white,true);
  Btn(358,119,160,44,"Controles",()=>{page=4;waiting=-1;},2);Btn(532,119,408,44,"Clarão dos tiros   /   "+new[]{"Normal","Reduzido","Desligado"}[flashMode],()=>{flashMode=(flashMode+1)%3;SavePrefs();},flashMode==0?0:2);
- Btn(969,119,236,44,"Restaurar padrões",()=>{ApplyPrefs(new[]{1,120,1,1,10,92,8,0,8,2,3,1,1,1,0});SavePrefs();});
+ Btn(951,119,119,44,"Vídeo",()=>{page=5;},2);Btn(1079,119,126,44,"Áudio",()=>{page=6;},2);Btn(968,172,236,39,"Restaurar padrões",()=>{ApplyPrefs(new[]{1,120,1,1,10,92,8,0,8,2,3,1,1,1,0});SavePrefs();});
  }
  void History(){
  if(selected!=null){Detail();return;}
@@ -151,9 +151,9 @@ partial class Falha{
  Btn(525,20,215,46,"CONFIGURAÇÕES",()=>{selected=null;page=1;},page==1?2:0);
  Btn(753,20,160,46,"HISTÓRICO",()=>{selected=null;historyPage=0;page=2;},page==2?2:0);
  Btn(1073,20,135,46,page>0?"VOLTAR":menu?"SAIR":"RETOMAR",()=>{if(selected!=null)selected=null;else if(page>0)page=0;else if(menu)Close();else ResumeGame();});
- if(page!=4)waiting=-1;if(page==4)KeyboardPage();else if(page==1)Preferences();else if(page==2)History();else if(menu)Home();else PausePanel();
+ if(page!=4)waiting=-1;if(page==5)Video17();else if(page==6)Audio17();else if(page==4)KeyboardPage();else if(page==1)Preferences();else if(page==2)History();else if(menu)Home();else PausePanel();
  Line(72,660,1208,660,0x2a4049);
  Txt(warning!=""?warning:page==4?"Esc   Voltar      /      F1 a F12 reservadas":page==1?"Salvamento automático   /   F11 tela cheia   •   F12 tamanho da janela":page==2?"Somente rodadas concluídas. A dificuldade exibida é a da última rodada.":"ESC   "+(menu?"Sair":"Retomar")+"      /      F11   Tela cheia      /      F12   Janela",69,675,15,warning!=""?orange:dim);
- Txt("FALHA     /     0.16.0",1079,675,15,mint);ChannelUI();
+ Txt("FALHA     /     0.17.0",1079,675,15,mint);ChannelUI();
  }
 }

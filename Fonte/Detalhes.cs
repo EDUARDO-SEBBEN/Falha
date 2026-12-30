@@ -76,7 +76,7 @@ partial class Falha {
   Color3(color,face==2?(z>0?1.08:.55):face==0?.825+.095*x:.76+.10*y);
   u+=half[3];v+=half[4];w+=half[5];glTexCoord2d(u+v,w+v*.6);glVertex3d(u,v,w);
  }
- void Dressing(){
+ void Dressing(){grass17.Clear();
   var rnd=new Random(3704);
   glDisable(3553);glEnable(3042);glDepthMask(0);glEnable(32823);glPolygonOffset(-1,-2);
   foreach(Face f in walls){
@@ -87,7 +87,7 @@ partial class Falha {
     Color3(0x33271b,1,.38);glVertex3d(a.x,a.y,a.z);Color3(0x58402a,1,0);glVertex3d(b.x,b.y,b.z);
    }glEnd();
    if(f.id%3==0){
-    double start=.18+.64*rnd.NextDouble();glBegin(4);
+    double start=.18+.64*rnd.NextDouble();Vec grass=f.At(start,0,.1);grass17.Add(new Pt(grass.x,grass.y));glBegin(4);
     for(int j=0;j<26;j++){
      double u=start+(rnd.NextDouble()-.5)*.32,d=.024+rnd.NextDouble()*.092;
      Vec a=f.At(u,0,d),b=f.At(u+.013,0,d+.006),tip=f.At(u+.11*rnd.NextDouble()-.055,.04+.12*rnd.NextDouble(),d+.038);
@@ -99,7 +99,7 @@ partial class Falha {
    Vec q=f.At(.33,.002,.39);glBegin(6);Color3(0x261d17,1,.46);glVertex3d(q.x,q.y,.002);
    for(int j=0;j<=18;j++){double a=j*PI/9,d=.17+.09*M.Sin(5*a+f.id);Color3(0x372819,1,0);glVertex3d(q.x+M.Cos(a)*d,q.y+M.Sin(a)*d,.002);}glEnd();
   }
-  foreach(var q in new[]{new Pt(4.81,13.51),new Pt(26.82,17.28),new Pt(12.3,22.35),new Pt(20.62,9.52)}){
+  foreach(var q in wet17){
    glBegin(6);Color3(0x45596a,1,.62);glVertex3d(q.x,q.y,.003);
    for(int i=0;i<=40;i++){double a=i*PI/20,r=.38+.059*M.Cos(5*a)+.034*M.Sin(9*a);
     Color3(i<14?0xaabcc0:0x422f20,1,.34);glVertex3d(q.x+r*M.Cos(a),q.y+.58*r*M.Sin(a),.003);}

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -35,15 +35,15 @@ partial class Falha {
  void RemoteCommand(Unit p,int cmd){
   if(p.use>0)return;
   if(cmd>=25&&cmd<=27){Interact(p,cmd);return;}
-  if(cmd>=48&&cmd<60){Sell(p,cmd-48);return;}
+  if(cmd>=48&&cmd<60){int before=p.pilot.cash;Sell(p,cmd-48);EventLan(34,Slot(p),cmd-48,p.pilot.cash>before?1:-1);return;}
   if(cmd==20){Jump(p);return;}
   if(cmd==21){Reload(p);return;}
   if(cmd==22||cmd==23){Launch(p,cmd==23);return;}
   if(cmd==24){if(p.bolt<=0&&p.reload<=0)p.inspect=1.55;return;}
   Pilot c=p.pilot;
   if(cmd<12&&elapsed<BuySeconds){
-   if(cmd==10&&p.side==0||Owned(p,cmd))return;
-   int price=NetPrice(p,cmd,c.carry,c.sidearm);if(price>c.cash)return;
+   
+   int price=NetPrice(p,cmd,c.carry,c.sidearm);if(cmd==10&&p.side==0||Owned(p,cmd)||price>c.cash){EventLan(34,Slot(p),cmd,-1);return;}EventLan(34,Slot(p),cmd,0);
    c.cash=M.Min(10000,c.cash-price);Purchase(p,cmd,true);
   }else if(cmd>=32&&cmd<=39){
    int g=cmd-32;if(g==p.primary||g==p.pistol||g==7)SelectGun(p,g,false);
@@ -51,7 +51,7 @@ partial class Falha {
  }
  void Jump(Unit p){
   if(elapsed>=BuySeconds&&p.z==0&&p.vz==0&&p.use==0&&!Pressed(p,Keys.C)&&!Pressed(p,Keys.ControlKey)){
-   p.vz=2.75*(1-p.fatigue*.33);p.fatigue=M.Min(1,p.fatigue+.82);
+   Sound(23,p);p.vz=2.75*(1-p.fatigue*.33);p.fatigue=M.Min(1,p.fatigue+.82);
   }
  }
  bool Pressed(Unit p,Keys key){

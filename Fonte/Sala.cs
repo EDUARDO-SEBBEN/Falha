@@ -5,7 +5,7 @@ partial class Falha{
  int field;
  void OpenLan(){Interfaces();page=3;field=0;notice="";pin="";requested=1;actions.Clear();}
  bool ParseInvite(string val){
-  if(!val.StartsWith("FALHA 0.16.0  |  LAN  |  IPv4 "))return false;
+  if(!val.StartsWith("FALHA 0.17.0  |  LAN  |  IPv4 "))return false;
   string[] parts=val.Split('|');
   if(parts.Length!=4)return false;
   string addr=parts[2].Trim().Substring(5),code=parts[3].Trim();
@@ -80,7 +80,7 @@ partial class Falha{
    }
    Btn(72,542,365,61,"TROCAR EQUIPE",()=>{if(host)SwitchSeat(null);else peers[0].Send(Packet(3,w=>{}));});
    if(host)Btn(451,542,267,61,"COPIAR CONVITE",()=>{
-    try{Clipboard.SetText("FALHA 0.16.0  |  LAN  |  IPv4 "+LocalIp+"  |  Código "+pin);notice="Convite copiado. Envie apenas aos amigos da sua rede.";}
+    try{Clipboard.SetText("FALHA 0.17.0  |  LAN  |  IPv4 "+LocalIp+"  |  Código "+pin);notice="Convite copiado. Envie apenas aos amigos da sua rede.";}
     catch(System.Runtime.InteropServices.ExternalException){notice="Use o IPv4 e o código exibidos acima.";}
    });
    if(host&&BothTeams())Btn(750,542,458,61,"INICIAR PARTIDA",StartLan,1,20);

@@ -92,7 +92,8 @@ partial class Falha {
   count=ByteIn(r,96);Vec origin=new Vec();int shooter=-1;
   for(int i=0;i<count;i++){
    int tag=ByteIn(r,35);Unit p=all[ByteIn(r,7)];double x=Value(r),y=Value(r),z=Value(r),a=Value(r),b=Value(r);
-   if(tag<=16){Sound(tag,x<0?null:new Pt(Clamp(x,1,31.99),Clamp(y,1,31.99)));continue;}
+   if(tag==34){if(p==me&&x>=0&&x<12){if(y<0)Receipt("PEDIDO RECUSADO",false);else Track17((int)x,y>0);}continue;}
+   if(tag==35){if(a>=0&&a<=80)Local17((int)a,x<0?null:new Pt(Clamp(x,1,31.99),Clamp(y,1,31.99)),z,Clamp(b,0,2),Slot(p));continue;}
    if(tag==33&&p==me)Confirm((int)x,y>0,z>0,(Zone)(int)Clamp(a,0,12));
    if(tag==30){
     Pulse fl=pulses[Slot(p)];fl.age=0;fl.seed=RandFx()*6.28;fl.gun=p.gun;fl.x=x;fl.y=y;fl.z=z;fl.energy=Clamp(a,0,1);
@@ -111,7 +112,7 @@ partial class Falha {
    result=(team==victor?"VITÓRIA":"DERROTA")+"   /   "+endReason;
    ledger="Saldo   "+money+" CR";Release();UpdateHistory();
   }
-  if(shop&&(elapsed>=BuySeconds||finish>0)){shop=false;CaptureMouse();}
+  if(shop&&(elapsed>=BuySeconds||finish>0)){Shut17();}
  }
  void StepGuest(double dt){StepSpectator(dt);
   foreach(var p in pulses)p.age+=dt;

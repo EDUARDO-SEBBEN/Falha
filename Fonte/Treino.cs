@@ -59,7 +59,7 @@ partial class Falha {
  }
  }
  void Noise(Unit p,int id,double radius){
- Sound(id,p);
+ if(id>=0)Sound(id,p);
  foreach(Unit q in all)if(q!=me&&q.side!=p.side&&q.hp>0&&p.D(q)<radius&&q.focus==null){
  q.look=q.Angle(p);q.remember=1.5;
  if(q.side==1&&bomb==null&&p.y<20&&q.id%2==0)q.goal=sites[p.x<16?0:1];

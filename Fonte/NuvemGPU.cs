@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 partial class Falha{
  delegate void Texture3(int target,int level,int internalFormat,int w,int h,int d,int border,int format,int type,byte[] data);
@@ -72,7 +72,7 @@ partial class Falha{
  readonly byte[] cloudMask=new byte[4096];
  void Uniform16(int i,Vec v){set3(params16[i],(float)v.x,(float)v.y,(float)v.z);}
  bool DrawFog16(Cloud c,Vec eye,Vec forward,Vec right,Vec up,double scale,int w,int h){
-  if(fogShader==0||occlusion16==0||!detail||!gradeOn)return false;
+  if(fogShader==0||occlusion16==0||!gradeOn)return false;
   foreach(var t in c.cuts)if(t.until>c.clock)return false;
   glBindTexture(3553,71);
   if(gpuW!=w||gpuH!=h){
@@ -93,7 +93,7 @@ partial class Falha{
   useProgram(fogShader);
   Uniform16(0,eye);Uniform16(1,forward);Uniform16(2,right*(scale*vw/vh));Uniform16(3,up*scale);
   Uniform16(4,c.mid);Uniform16(5,new Vec(c.r2,c.h2,c.fade));Uniform16(6,new Vec(c.cs,c.sn,c.clock*.09));
-  Uniform16(7,new Vec(training?0:1,c.radius*c.radius*1.118*1.118,.136));
+  Uniform16(7,new Vec(training?0:1,c.radius*c.radius*1.118*1.118,detail?.136:.186));
   glBegin(7);glTexCoord2d(0,0);glVertex3d(-1,-1,0);glTexCoord2d(1,0);glVertex3d(1,-1,0);
   glTexCoord2d(1,1);glVertex3d(1,1,0);glTexCoord2d(0,1);glVertex3d(-1,1,0);glEnd();
   useProgram(0);bindFbo(36160,0);glViewport(0,0,vw,vh);glEnable(2929);
