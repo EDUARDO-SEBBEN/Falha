@@ -62,7 +62,7 @@ partial class Falha{
  void Tint(Unit p){cloth=20+(int)Clamp((LightAt(p)-.54)*9,0,5);}
   void FloorVertex(int x,int y,double u,double v){
  Vec b=Bounce(x*33+y,u,v);
- double a=Sun(x+u,y+v,.012)?1:.58;
+ double a=.58+.42*Solar(x*33+y,u,v);
  double gap=M.Min(M.Min(map[x-1,y]>0?u:1,map[x+1,y]>0?1-u:1),M.Min(map[x,y-1]>0?v:1,map[x,y+1]>0?1-v:1));
  a*=.61+.39*Smooth(gap,0,.32);
  glColor4d(a+b.x*1.6,a*.98+b.y*1.6,a*.95+b.z*1.6,1);glTexCoord2d((x+u)/2.15,(y+v)/2.15);glVertex3d(x+u,y+v,0);
@@ -91,7 +91,7 @@ partial class Falha{
  void PatchVertex(Face f,double u,double v,bool high){
  int i=Sample(f,u,v)*3;double h=Crest(f,u)*v;
  Vec p=f.At(u,h,high?Depth(f,u,v):0);
- double sun=Sun(p.x+f.dy*.06,p.y-f.dx*.06,p.z)?.94:.56;
+ double sun=.56+.38*Solar(f.id,u,v);
  double shade=sun*(.96+.19*normalMap[i]+.21*normalMap[i+1])*(.75+.25*Smooth(h,0,.39));
  Vec b=Bounce(f.id,u,v);
  int off=f.id-1089;int cell=off/4;
@@ -106,7 +106,7 @@ partial class Falha{
  glTexCoord2d(u,v);glVertex3d(p.x,p.y,p.z);
  }
  void CompileFacades(){
- glNewList(3,4864);Cargo();glEndList();
+ CompileProps();
  foreach(Face f in walls)for(int detailLevel=0;detailLevel<=1;detailLevel++){
  bool hi=detailLevel==1;int n=hi?20:8;
  int wall=hi?f.near:f.tex;
@@ -134,6 +134,7 @@ partial class Falha{
  for(int i=0;i<=12;i++){double a=i*PI/6,d=size*(j==0?1:.64)*(1+.14*M.Cos(5*a));DecalPoint(f,u+d*M.Cos(a),h+d*M.Sin(a),hi);}glEnd();}
  }
  void Fixed(Face f,bool hi){
+ if(f.id%9==3)Crack(f,hi);
  if(f.id%7==0&&WallId(f)==0)Poster(f,hi);
  if(f.id%5==0&&WallId(f)==0){glBegin(4);Color3(0x354947,.85,.52);for(int i=0;i<14;i++){double u=.1+i*.055;DecalPoint(f,u,1.8,hi);DecalPoint(f,u+.07,1.8,hi);DecalPoint(f,u+.04,1.52+.2*M.Sin(31*u),hi);}glEnd();}
  if(f.id%6==1&&WallId(f)==0&&f.id%7!=0&&f.id%5!=2){glBegin(8);Color3(0xf79044);for(int j=0;j<54;j++){double u=.095+j*.015,h=.88+.15*M.Sin(u*19)+.23*u;DecalPoint(f,u,h,hi);DecalPoint(f,u,h+.043,hi);}glEnd();}
@@ -151,7 +152,11 @@ partial class Falha{
   double x=f.x+.5*f.dx-eye.x,y=f.y+.5*f.dy-eye.y,z=f.h*.5-ez;
   double flat=x*cx+y*cy,depth=flat*cp+z*sp,r=1.2+f.h*.5;
   if(depth< -r||M.Abs(y*cx-x*cy)>depth*tx+r*mx||M.Abs(z*cp-flat*sp)>depth*ty+r*my)continue;
-  f.draw=true;glBindTexture(3553,12+WallId(f));glCallList(CloseWall(f,eye)?f.near:f.tex);if(detail&&Len(f.x-eye.x,f.y-eye.y)<15)Decorate(f);}
+  f.draw=true;int mat=WallId(f);glBindTexture(3553,12+mat);bool close=CloseWall(f,eye);
+  if(close)WallMaps(mat);
+  glCallList(close?f.near:f.tex);
+  if(close&&material16!=0)useProgram(0);
+  if(detail&&Len(f.x-eye.x,f.y-eye.y)<15)Decorate(f,Len(f.x-eye.x,f.y-eye.y)>8);}
  glDisable(3553);glEnable(3042);glEnable(32823);glPolygonOffset(-3,-6);
  foreach(Face f in walls)if(f.draw&&f.D(eye.x,eye.y)>0&&Len(eye.x-f.x,eye.y-f.y)<13)glCallList(3000+(CloseWall(f,eye)?f.near:f.tex));
  glPolygonOffset(-5,-20);foreach(Mark m in marks)if(m.face!=null)Hole(m.face,m.x,m.z,CloseWall(m.face,eye),.027);
@@ -201,7 +206,8 @@ partial class Falha{
  glEnable(3042);glDepthMask(0);glBegin(6);Color3(0x071722,1,.92);glVertex3d(x,y,z);
  Color3(0x071722,1,0);for(int i=0;i<=24;i++)glVertex3d(x+rad*M.Cos(i*PI/12),y+rad*M.Sin(i*PI/12),z);glEnd();glDepthMask(1);glDisable(3042);
  }
- void Prop(string name,double x,double y,double z,double size,double rad){
+ void Prop(string name,double x,double y,double z,double size,double rad,double angle,bool far){
+ glPushMatrix();glTranslated(x,y,z);glRotated(angle,0,0,1);x=y=z=0;
  Contact(x,y,z+.009,rad*size);
  if(name.StartsWith("caixa")){
  double w=name=="caixa1"?.44:name=="caixa2"?.57:.316,dep=name=="caixa1"?.44:name=="caixa2"?.38:.303;
@@ -211,12 +217,13 @@ partial class Falha{
  }
  glPushMatrix();glTranslated(x,y,z);glScaled(size,size,size);
  if(name.StartsWith("caixa")){glEnable(3553);glBindTexture(3553,9);}
- Mesh(name+"/Base");glDisable(3553);glPopMatrix();
+ Mesh(name+(far?"/Far":"/Base"));glDisable(3553);glPopMatrix();glPopMatrix();
  }
- void Cargo(){
- Prop("caixa1",4.5,9.5,0,1.02,.84);Prop("caixa3",4.5,9.5,.898,.87,.58);
- Prop("caixa2",28.5,9.5,0,.83,.85);Prop("barril",28.5,9.5,.532,.89,.48);
- Prop("palmeira",2.5,21.5,0,1.28,.39);Prop("palmeira",30.5,21.5,0,1.12,.4);
+ void Cargo(int i,bool far){
+ if(i==0){Prop("caixa1",4.5,9.5,0,1.02,.84,-4,far);Prop("caixa3",4.56,9.44,.898,.87,.58,9,far);}
+ if(i==1){Prop("caixa2",28.5,9.5,0,.83,.85,3,far);Prop("barril",28.43,9.54,.532,.89,.48,-14,far);}
+ if(i==2)Prop("palmeira",2.5,21.5,0,1.28,.39,27,far);
+ if(i==3)Prop("palmeira",30.5,21.5,0,1.12,.4,-33,far);
  }
  static readonly double[] rayXs={3.5,6.5,26.5,29.5,5.5,27.5},rayYs={5.5,21.5};
  void Rays(Unit eye){

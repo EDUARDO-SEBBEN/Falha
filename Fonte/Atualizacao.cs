@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Windows.Forms;
 partial class Falha {
  const string Releases="https://github.com/EDUARDO-SEBBEN/Falha/releases/";
- const string VersionName="0.15.0";
+ const string VersionName="0.16.0";
  class BuildInfo {
   public string version,hash;public long size;
   public static BuildInfo Read(string text){

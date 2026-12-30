@@ -31,8 +31,11 @@ partial class Falha {
   int w=M.Min(detail?224:144,(vw+3)/4),h=M.Max(1,(int)M.Round((double)w*vh/vw)),stride=(vw+1)&~1;
   if(depthBuffer==null||depthBuffer.Length!=stride*vh)depthBuffer=new ushort[stride*vh];
   if(fogBuffer==null||fogBuffer.Length!=w*h*4)fogBuffer=new byte[w*h*4];
-  DepthPixels(0,0,vw,vh,6402,5123,depthBuffer);
+
   double scale=M.Tan(fov*PI/360)*H/W/(1+(player.gun==6?2.85:.42)*player.zoom);
+  bool gpu=num==1&&DrawFog16(volumes[0],eye,forward,right,up,scale,w,h);
+  if(!gpu){
+  DepthPixels(0,0,vw,vh,6402,5123,depthBuffer);
   Parallel.For(0,h,row=>{
    int sy=(int)((row+.5)*vh/h);
    Vec baseDir=forward+up*((2*(row+.5)/h-1)*scale);
@@ -56,6 +59,7 @@ partial class Falha {
   glTexParameteri(3553,10242,10496);glTexParameteri(3553,10243,10496);
   if(w!=fogW||h!=fogH){FogPixels(3553,0,6408,w,h,0,6408,5121,fogBuffer);fogW=w;fogH=h;}
   else FogUpdate(3553,0,0,0,w,h,6408,5121,fogBuffer);
+  }else{glDisable(2929);glEnable(3553);glBindTexture(3553,71);}
   glEnable(3042);glBlendFunc(1,771);
   glMatrixMode(5889);glPushMatrix();glMatrixMode(5888);glPushMatrix();Flat();
   Color3(0xffffff);glBegin(7);

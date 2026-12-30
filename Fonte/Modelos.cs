@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using M=System.Math;
@@ -15,7 +15,7 @@ partial class Falha{
  public Vec Unit{get{return this*(1/M.Max(1e-8,Length));}}
  }
  static string Data(string f){return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"dados",f);}
- class Tri{public Vec a,b,c,n;public int col;}
+ class Tri{public Vec a,b,c,n,na,nb,nc;public int col;}
  Dictionary<string,List<Tri>> meshes=new Dictionary<string,List<Tri>>();
  Dictionary<string,int> lists=new Dictionary<string,int>();
  static Vec ReadVec(BinaryReader r){return new Vec(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());}
@@ -30,10 +30,9 @@ partial class Falha{
  void FinishVertex(Vec p,int band){glTexCoord2d(.393+.686*p.x+.58*p.y,(band+.5+p.z*1.9+p.y*.92)/4);glVertex3d(p.x,p.y,p.z);}
  void FinishMesh(List<Tri> tris,int index){
  glEnable(3553);glBindTexture(3553,50+index);glBegin(4);
- foreach(Tri t in tris){int b=Band(t.col);double k=.83+.23*t.n.z-.15*t.n.y+.12*t.n.x;
- glColor4d(k,k,k,1);FinishVertex(t.a,b);FinishVertex(t.b,b);FinishVertex(t.c,b);}
+ foreach(Tri t in tris){int b=Band(t.col);CoatedVertex(t.a,t.na,b);CoatedVertex(t.b,t.nb,b);CoatedVertex(t.c,t.nc,b);}
  glEnd();glDisable(3553);}
- void Models(){
+ void Models(){ReadLods();
  for(int i=0;i<finishes.Length;i++)Tex(50+i,"acab_"+finishes[i]);
  envmap=File.ReadAllBytes(Data("ambiente.rgb"));metalmap=File.ReadAllBytes(Data("metalness.bin"));roughmap=File.ReadAllBytes(Data("roughness.bin"));
  int list=200;
@@ -46,7 +45,7 @@ partial class Falha{
  var t=new Tri{col=r.ReadInt32(),a=ReadVec(r),b=ReadVec(r),c=ReadVec(r)};
  t.n=(t.b-t.a).Cross(t.c-t.a).Unit;tris.Add(t);}
  
- lists[key]=list;glNewList(list++,4864);int idx=Array.IndexOf(finishes,name);if(idx>=0)FinishMesh(tris,idx);else StaticTriangles(tris,false);glEndList();
+ SmoothMesh(tris,name=="bracos"||name=="inimigo"||name=="palmeira");lists[key]=list;glNewList(list++,4864);int idx=Array.IndexOf(finishes,name);if(idx>=0)FinishMesh(tris,idx);else StaticTriangles(tris,false);glEndList();
  if(name=="bracos"&&(key.Contains("Ombro")||key.Contains("Cotovelo"))){
   for(int side=0;side<2;side++){
    lists[side+key]=list;glNewList(list++,4864);StaticTriangles(tris,false,side);glEndList();
@@ -62,7 +61,7 @@ partial class Falha{
  foreach(var t in tris){int col=t.col;
  if(side>=0&&(col==0x465c62||col==0x394d56))col=side==0?(col==0x465c62?0x9b3442:0x782734):(col==0x465c62?0x2d858e:0x236b79);
  if(def&&(col==0x862b36||col==0xa33b41))col=0x288d95;
- Color3(col,.81+.28*t.n.z-.11*t.n.y+.13*t.n.x);Vtx(t.a);Vtx(t.b);Vtx(t.c);}
+ SolidVertex(t.a,t.na,col);SolidVertex(t.b,t.nb,col);SolidVertex(t.c,t.nc,col);}
  glEnd();}
  void Mesh(string key){glCallList(lists[key]);}
  void Material(string key,double rotation,double brightness){glEnable(3553);glBindTexture(3553,key.StartsWith("rifle")?56:57);
@@ -70,7 +69,7 @@ partial class Falha{
  foreach(var t in meshes[key]){
  bool wood=t.col==0x8a4b30,paint=t.col==0xe8ece7||t.col==0xfa6427;
  int u=wood?96:paint?160:t.col==0x35879a||t.col==0x38778c?224:32;
- Vec n=t.n;bool bevel=M.Max(M.Abs(n.x),M.Max(M.Abs(n.y),M.Abs(n.z)))<.955;
+ Vec n=(t.na+t.nb+t.nc).Unit;bool bevel=M.Max(M.Abs(n.x),M.Max(M.Abs(n.y),M.Abs(n.z)))<.955;
  int v=paint&&bevel?6:120+(int)(t.a.x*55);
  int k=v*256+u;
  double metal=metalmap[k]/255.0,rough=roughmap[k]/255.0;

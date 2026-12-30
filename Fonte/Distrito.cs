@@ -1,12 +1,12 @@
-using System;
+﻿using System;
 using M=System.Math;
 partial class Falha{
- void Decorate(Face f){
+ void Decorate(Face f,bool far){string level=far?"/Far":"/Base";
   glPushMatrix();Vec p=f.At(.5,0,0);Translate(p);glRotated(M.Atan2(f.dy,f.dx)*180/PI,0,0,1);
-  glBindTexture(3553,11);Mesh("fachada/Base");
+  glBindTexture(3553,11);Mesh("fachada"+level);
   if(WallId(f)==0&&f.id%7!=0){
-   if(f.id%3==1)Mesh("janela/Base");
-   else if(f.id%5==2)Mesh("duto/Base");
+   if(f.id%3==1)Mesh("janela"+level);
+   else if(f.id%5==2)Mesh("duto"+level);
   }
   glPopMatrix();
  }

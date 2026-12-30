@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
@@ -281,12 +281,13 @@ partial class Falha:Form {
  dc=GetDC(Handle);byte[] p=new byte[40];p[0]=40;p[2]=1;p[4]=37;p[9]=32;p[23]=24;
  int fmt=ChoosePixelFormat(dc,p);
  if(fmt==0||!SetPixelFormat(dc,fmt,p)||!wglMakeCurrent(dc,rc=wglCreateContext(dc)))throw new Exception("Não foi possível iniciar o OpenGL.");
- InitGrade();InitPulses();glClearColor(.59f,.78f,.88f,1);glBlendFunc(770,771);
+ InitGrade();Setup16();InitFog16();InitPulses();glClearColor(.59f,.78f,.88f,1);glBlendFunc(770,771);
  glFogf(2917,9729);glFogf(2915,3.2f);glFogf(2916,34);Grain();InitPatio();glFogfv(2918,new float[]{.69f,.79f,.85f,1});
  Build();
  }
  void Color3(int col,double shade=1,double alpha=1){glColor4d(((col>>16)&255)*shade/255,((col>>8)&255)*shade/255,(col&255)*shade/255,alpha);}
  void Box(double x,double y,double z,double w,double d,double h,int color){
+ if(w>=.08&&d>=.08&&h>=.05&&(w>=.45||d>=.45)&&w<12&&d<12&&color!=0x324857){Bevel(x,y,z,w,d,h,color);return;}
  double l=x-w/2,r=x+w/2,t=y-d/2,b=y+d/2,u=z+h/2,v=z-h/2;
  glBegin(7);Color3(color);
  glTexCoord2d(l+t,u+t*.6);glVertex3d(l,t,u);glTexCoord2d(r+t,u+t*.6);glVertex3d(r,t,u);glTexCoord2d(r+b,u+b*.6);glVertex3d(r,b,u);glTexCoord2d(l+b,u+b*.6);glVertex3d(l,b,u);
@@ -370,7 +371,7 @@ partial class Falha:Form {
  glMatrixMode(5888);glLoadIdentity();glRotated(-(eye.pitch+eye.kick+eye.rise)*180/PI,1,0,0);
  glScaled(1,1,-1);glRotated(-90,1,0,0);glRotated(-90-(eye.a+eye.drift+eye.sway)*180/PI,0,0,1);
  glTranslated(-eye.x,-eye.y,-eye.Eye-Base(eye));bool lit=Illuminate();
- if(detail){glBindTexture(3553,5);glEnable(3553);}glCallList(1);glDisable(3553);if(!training){Facades(eye);glCallList(3);Shadows(eye);}Extras(eye);DrawLoot();
+ if(detail){glBindTexture(3553,5);glEnable(3553);}glCallList(1);glDisable(3553);if(!training){Facades(eye);Props(eye);Shadows(eye);}Extras(eye);DrawLoot();
  for(int x=5;x<=27;x+=22)if(map[x,15]==4)Gate(x);
  double yaw=eye.a+eye.drift+eye.sway,cx=M.Cos(yaw),cy=M.Sin(yaw);
  foreach(Unit p in all)if(p!=eye&&p.hp>0){
@@ -382,7 +383,7 @@ partial class Falha:Form {
  if(bomb!=null)Device();
  foreach(Effect e in effects){
  if(e.kind<=1)Canister(e);}
- glDisable(2896);if(!training)Rays(eye);glDisable(2912);DrawDebris(eye);foreach(var fx in effects)if(fx.kind==3)Explosion(fx,eye);SmokePass(eye);Tint(eye);if(eye!=deathCamera&&(eye.throwTime>0||eye.gun!=6||eye.zoom<=.74)){if(lit)LightHands(eye);Hands(eye);glDisable(2896);}glDisable(2929);
+ glDisable(2896);ContactPass();if(!training)Rays(eye);glDisable(2912);DrawDebris(eye);foreach(var fx in effects)if(fx.kind==3)Explosion(fx,eye);SmokePass(eye);Tint(eye);if(eye!=deathCamera&&(eye.throwTime>0||eye.gun!=6||eye.zoom<=.74)){if(lit)LightHands(eye);Hands(eye);glDisable(2896);}glDisable(2929);
  }
  bool uiAllocated;
  [System.Runtime.InteropServices.DllImport("opengl32")]static extern void glTexSubImage2D(int t,int level,int x,int y,int w,int h,int fmt,int type,IntPtr data);
@@ -530,7 +531,7 @@ partial class Falha:Form {
  protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ClassStyle|=32;return p;}}
  public Falha(bool diagnostic){
  test=diagnostic;storage=test?Path.Combine(Path.GetTempPath(),"Falha-test-"+Guid.NewGuid().ToString("N")):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Mezzold","Falha");
- if(!test){ReadProfile();LoadBindings();}if(test){rng=new Random(713);cosmetics=new Random(207); }Text="FALHA    /    Terminal 07    •    0.15.0";StartPosition=FormStartPosition.CenterScreen;
+ if(!test){ReadProfile();LoadBindings();}if(test){rng=new Random(713);cosmetics=new Random(207); }Text="FALHA    /    Terminal 07    •    0.16.0";StartPosition=FormStartPosition.CenterScreen;
  ClientSize=new Size(1152,648);MinimumSize=new Size(820,510);
  SetStyle(ControlStyles.Opaque|ControlStyles.AllPaintingInWmPaint|ControlStyles.UserPaint,true);
  InitMap();canvas=Graphics.FromImage(ui);canvas.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
@@ -624,3 +625,4 @@ partial class Falha:Form {
  catch(Exception e){if(diag)File.WriteAllText("error.txt",e.ToString());else{try{File.WriteAllText(Path.Combine(Path.GetTempPath(),"Falha13.log"),e.ToString());}catch{}MessageBox.Show(e.Message,"Falha");}Environment.ExitCode=1;}
  }
 }
+

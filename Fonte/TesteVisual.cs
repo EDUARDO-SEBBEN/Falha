@@ -4,6 +4,8 @@ using System.Linq;
 using System.Windows.Forms;
 partial class Falha {
  void CheckVisual(){
+  File.WriteAllText("render16.txt","Grade "+gradeProgram+"  PBR "+material16+"  SSAO "+occlusion16);
+  Assert(light16.Length==768*768&&lodNames.All(k=>lists.ContainsKey(k+"/Far")),"dados 16");
   Assert(items.All(i=>meshes.ContainsKey(i+"/Base"))&&meshes.ContainsKey("c4/Base"),"arsenal Blender");
   StartGame(0);shop=false;var start=me.y;keys.Add(Keys.W);
   for(int i=0;i<1499;i++)TickGame(.01);
@@ -24,6 +26,7 @@ partial class Falha {
   }
   me.gun=3;me.a=-Math.PI/2;me.pitch=.02;me.x=5.58;me.y=13.65;Render("patio.png");
   me.x=5.52;me.y=7.46;me.a=Math.PI/2;me.pitch=.04;Render("portico.png");
-  Assert(glGetError()==0,"OpenGL visual");
+  File.AppendAllText("render16.txt"," final SSAO "+occlusion16+" smoke program "+fogShader+" frames "+fogFrames);Assert(glGetError()==0,"OpenGL visual");
  }
 }
+

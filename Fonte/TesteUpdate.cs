@@ -10,7 +10,7 @@ partial class Falha{
    string hash=new string('0',64);
    Assert(!BuildInfo.Read(VersionName+"|"+hash+"|1").Newer,"mesma versão");
    Assert(!BuildInfo.Read("0.9.0|"+hash+"|1").Newer,"antiga");
-   var info=BuildInfo.Read("0.16.0|"+hash+"|14400000");Assert(info.Newer,"nova");
+   var info=BuildInfo.Read("0.17.0|"+hash+"|14400000");Assert(info.Newer,"nova");
    offered=info;status="Versão "+info.version+" disponível";Render("atualizar.png");ClickPanel(1040,540);Assert(later,"adiar");Render("adiar.png");
    ClickPanel(907,682);Assert(!later,"reabrir");installing=true;percent=56;status="Baixando";Render("baixando.png");installing=false;
    string zip=Path.Combine(root,"teste.zip"),dest=Path.Combine(root,"teste");

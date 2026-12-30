@@ -50,6 +50,14 @@ vec3 sampleEdge(vec2 uv){
  float diagonal=smoothstep(.025,.19,min(dx,dy));
  return mix(middle,along,.53*diagonal);
 }
+vec3 glow(vec2 uv){
+ vec3 c=texture2D(frame,uv).rgb;
+ return c*smoothstep(.77,.98,dot(c,vec3(.21,.72,.07)));
+}
+vec3 filmic(vec3 x){
+ x=max(x,vec3(0.));
+ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
+}
 void main(){
  vec2 uv=gl_TexCoord[0].xy;
  vec3 rgb=sampleEdge(uv);
@@ -61,6 +69,11 @@ void main(){
  v+=smoothstep(vec3(0.03),vec3(0.22),c)*vec3(0.048,0.0,0.035);
  vec3 high=max(v-0.88,vec3(0.0));
  v=min(v,vec3(0.88))+0.118*(1.0-exp(-8.47*high));
+ if(px.x>0.){
+  vec2 d=px*3.5;
+  v+=.019*(glow(uv+d)+glow(uv-d)+glow(uv+d*vec2(1.,-1.))+glow(uv+d*vec2(-1.,1.)));
+ }
+ v=mix(v,sqrt(filmic(v*v*.94)),.54);
  v*=1.0-.26*dot(uv-.5,uv-.5);
  gl_FragColor=vec4(clamp(v,0.016,0.996),1.0);
 }");
