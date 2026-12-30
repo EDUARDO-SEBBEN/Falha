@@ -31,7 +31,7 @@ partial class Falha {
  }
  void ToggleDoor(Unit p){
   int x=Door(p);if(x<0)return;
-  if(map[x,15]==0&&(all.Any(q=>q.hp>0&&Math.Abs(q.x-x-.5)<.7&&Math.Abs(q.y-15.5)<.7)||loot.Any(q=>(int)q.x==x&&(int)q.y==15)))return;
+  if(map[x,15]==0&&(looseC4!=null&&(int)looseC4.x==x&&(int)looseC4.y==15||all.Any(q=>q.hp>0&&Math.Abs(q.x-x-.5)<.7&&Math.Abs(q.y-15.5)<.7)||loot.Any(q=>(int)q.x==x&&(int)q.y==15)))return;
   map[x,15]=map[x,15]==4?0:4;Sound(13,new Pt(x+.5,15.5));
  }
  class Pickup:Pt {public int gun,ammo,spare;}
@@ -53,6 +53,8 @@ partial class Falha {
  void Interact(Unit p,int cmd){
   if(training||p.hp<=0||finish>0||p.use>0)return;
   if(cmd==25){if(!CanUse(p))ToggleDoor(p);else if(p.side==1&&p.throwTime<=0&&p.z==0&&Math.Abs(p.vx)+Math.Abs(p.vy)<.1&&!p.click17){Sound(15,p);p.click17=true;}return;}
+  if(cmd==28){DropC4(p,true);return;}
+  if(cmd==27&&WithinC4(p)){TakeC4(p);return;}
   if(p.throwTime>0||p.bolt>0)return;
   Pickup obj=cmd==27?Nearby(p):null;
   if(cmd==27&&obj==null)return;
@@ -89,6 +91,9 @@ partial class Falha {
  }
  void InteractionHud(){
   if(training||finish>0||me.hp<=0||elapsed>=BuySeconds&&CanUse(me))return;
+  if(WithinC4(me)){
+   Rect(470,484,340,36,dark,215);Txt("["+LabelKey(Keys.X)+"] Pegar C4",640,490,16,amber,true);return;
+  }
   Pickup obj=Nearby(me);int door=Door(me);
   if(obj==null&&door<0)return;
   string msg=(door<0?"":"["+LabelKey(Keys.E)+"] "+(map[door,15]==4?"Abrir":"Fechar")+" porta    ")+(obj==null?"":"["+LabelKey(Keys.X)+"] Pegar "+guns[obj.gun]);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.IO;
 using System.Diagnostics;
@@ -14,7 +14,7 @@ partial class Falha{
  }
  Falha ConnectTest(int seat,string code){
   var c=new Falha(true);for(int j=0;j<8;j++)c.pulses[j]=new Pulse();c.Interfaces();c.nick="Pessoa"+seat;c.requested=seat%2;
-  Assert(c.ParseInvite("FALHA 0.17.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
+  Assert(c.ParseInvite("FALHA 0.18.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
  }
  void CheckLan(){
   var ip=System.Net.IPAddress.Parse("26.10.20.30");
@@ -34,7 +34,7 @@ partial class Falha{
    c.peers[0].Send(Packet(3,w=>{}));Exchange(group);Assert(c.localSeat==4,"volta");
    StartLan();Exchange(group);
    Assert(Lan&&c.Guest&&all.Count(u=>u.hp>0)==2&&c.all.Count(u=>u.hp>0)==2,"1x1 "+c.notice);
-   Assert(clock==70&&c.clock==70,"tempo LAN");
+   Assert(carrier==me&&c.carrier==c.all[0],"C4 sincronizada");Assert(clock==70&&c.clock==70,"tempo LAN");
    c.Buy(11);Exchange(group);Assert(c.money==400&&c.me.gun==6,"AWP");
    c.Request(59);c.Request(59);Exchange(group);
    Assert(c.money==4000&&c.me.primary<0,"venda única");
@@ -84,7 +84,7 @@ partial class Falha{
    c.Request(59);Exchange(group);Assert(c.me.primary==6,"venda bloqueada");
    string who=c.nick;
    for(int n=2;n<=12;n++){Win(1,"teste");Exchange(group);TickGame(4.1);Exchange(group);}
-   Assert(round==13&&team==1&&c.team==0&&roster[0]==who&&c.me.side==0&&c.totals[0].defuse==1&&c.score[0]==12&&c.money==10000&&!c.me.kit,"virada");
+   Assert(c.carrier==c.me&&carrier==all[0],"troca C4");Assert(round==13&&team==1&&c.team==0&&roster[0]==who&&c.me.side==0&&c.totals[0].defuse==1&&c.score[0]==12&&c.money==10000&&!c.me.kit,"virada");
    for(int n=13;n<=17;n++){Win(0,"teste");Exchange(group);if(n<17){TickGame(4.1);Exchange(group);}}
    Assert(c.FinalLan&&c.score[0]==17&&round==17,"vitória antecipada");
    TickGame(8.1);Exchange(group);Assert(online&&!live&&c.online&&!c.live,"revanche");
@@ -104,11 +104,26 @@ partial class Falha{
     TickGame(.01);Exchange(group,1);
    }
    Assert(all.All(u=>u.hp==100&&u.speed==0)&&group.All(q=>q.online&&q.elapsed>22.9),"sem bots");
-   MapPerf(group);group[1].LeaveLan();Exchange(group);
+   MapPerf(group);
+   var mate=group.First(q=>q.team==0);var taker=all[mate.localSeat];
+   me.x=5.5;me.y=12;me.a=-Math.PI/2;taker.x=5.5;taker.y=11;
+   Interact(me,28);Exchange(group);
+   Assert(group.All(q=>q.looseC4!=null&&q.carrier==null),"C4 no chão LAN");
+   mate.Request(27);Exchange(group);
+   Assert(carrier==taker&&mate.carrier==mate.me,"pegar LAN");
+   mate.Request(28);Exchange(group);Assert(looseC4!=null,"soltar remoto");
+   mate.Request(27);Exchange(group);Assert(carrier==taker,"retomar");
+   mate.keys.Add(Keys.Q);Exchange(group);taker.speed=1;int start=netEvents.Count;Steps17(taker,.5);
+   Assert(netEvents.Count==start,"Q sem som LAN");mate.keys.Clear();Exchange(group);Steps17(taker,.5);Assert(netEvents.Count==start,"inércia silenciosa");mate.keys.Add(Keys.W);Exchange(group);Steps17(taker,.5);Assert(netEvents.Count>start,"passos normais");
+   mate.LeaveLan();Exchange(group);Assert(looseC4!=null&&carrier==null,"queda por desconexão");Exchange(group);
    Assert(online&&all.Count(u=>u.hp>0)==7&&group[0].all.Count(u=>u.hp>0)==7,"sem reposicao");
    TestSpectators(group);
    LeaveLan();Exchange(group);Assert(group.All(q=>!q.online),"fim da sala");
-   page=4;Render("teclas.png");profileTest=true;waiting=6;Bind(Keys.Z);
+   page=4;Render("teclas.png");profileTest=true;
+   var oldKeys=defaults.Take(24).ToArray();oldKeys[Array.IndexOf(oldKeys,Keys.Q)]=Keys.D4;
+   Directory.CreateDirectory(storage);File.WriteAllLines(LocalFile("teclas.txt"),oldKeys.Select(k=>((int)k).ToString()).ToArray());LoadBindings();
+   Assert(Physical(Keys.Q)==Keys.D4&&Physical(Keys.D4)!=Keys.D4&&binds.Distinct().Count()==25,"migração de atalhos");
+   binds=(Keys[])defaults.Clone();waiting=6;Bind(Keys.Z);
    Assert(Physical(Keys.ControlKey)==Keys.Z&&ActionKey(Keys.ControlKey)==Keys.Z,"troca de teclas");
    binds=(Keys[])defaults.Clone();LoadBindings();Assert(Physical(Keys.ControlKey)==Keys.Z,"persistir teclas");
    File.Delete(LocalFile("teclas.txt"));profileTest=false;binds=(Keys[])defaults.Clone();page=0;
@@ -134,3 +149,5 @@ partial class Falha{
   File.WriteAllLines("desempenho.txt",lines);fps=frameMs=0;
  }
 }
+
+

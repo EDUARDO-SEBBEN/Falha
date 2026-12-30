@@ -28,7 +28,7 @@ partial class Falha{
   bomb=new Pt(me.x,me.y);Use(me,.45,true);Use(me,.1,true);Assert(mixer.Count17(15)==1,"clique");Use(me,.4,true);Assert(mixer.Count17(18)>0,"ferramentas");Use(me,.01,false);Assert(me.use==0&&mixer.Count17(18)==0&&mixer.Count17(15)==1,"fake");
   Sound(3,bomb);Use(me,8,true);Assert(mixer.Count17(3)==0&&mixer.Count17(19)==1&&finish>0,"fim");
   mix17[0]=0;Sound(4,me);Assert(mixer.Count17(4)==0,"mute");
-  for(int id=26;id<78;id++)mixer.Play(id,0,.2);mixer.Play(15,0,.8);Assert(mixer.Count17(15)>0,"prioridade");
+  for(int id=FirstStep;id<StepLimit;id++)mixer.Play(id,0,.2);mixer.Play(15,0,.8);Assert(mixer.Count17(15)>0,"prioridade");
   File.WriteAllText("teste17.txt","OK");
  }
 }

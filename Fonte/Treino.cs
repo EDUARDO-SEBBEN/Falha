@@ -8,7 +8,7 @@ partial class Falha {
  class Mark:Pt{public Face face;public bool vertical;public double z,t;}
  List<Mark> marks=new List<Mark>();
  void Practice(){
- StartGame(0);training=true;Build();shop=false;elapsed=16;me.x=16.5;me.y=24.5;me.a=-PI/2;
+ StartGame(0);training=true;carrier=null;looseC4=null;Build();shop=false;elapsed=16;me.x=16.5;me.y=24.5;me.a=-PI/2;
  me.primary=me.gun=2;me.he=me.smoke=true;me.kit=false;
  for(int i=1;i<=3;i++)all[i].hp=0;
  for(int i=4;i<8;i++){

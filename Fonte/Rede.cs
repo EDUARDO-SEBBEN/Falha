@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using M=System.Math;
 partial class Falha {
  const int LanPort=28761;
- const int Protocol=1700;
+ const int Protocol=1800;
  class LanPeer {
   public Socket sock;public int seat=-1,count,offset;public double seen;
   public byte[] rx=new byte[65536];
@@ -178,7 +178,7 @@ partial class Falha {
   if(!host){LeaveLan(localSeat<0?"Entrada recusada. Confira código, versão e vagas.":"Conexão encerrada pelo anfitrião ou pela rede.");return;}
   if(p.seat<0)return;
   roster[p.seat]=null;dirty=true;
-  if(live){all[p.seat].hp=0;if(!BothTeams())LeaveLan("Sala encerrada. Uma equipe ficou sem jogadores conectados.");}
+  if(live){DropC4(all[p.seat],false);all[p.seat].hp=0;if(!BothTeams())LeaveLan("Sala encerrada. Uma equipe ficou sem jogadores conectados.");}
  }
  void NetworkStep(double dt){
   if(!online)return;

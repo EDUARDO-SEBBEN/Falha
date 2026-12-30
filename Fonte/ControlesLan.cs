@@ -34,7 +34,7 @@ partial class Falha {
  }
  void RemoteCommand(Unit p,int cmd){
   if(p.use>0)return;
-  if(cmd>=25&&cmd<=27){Interact(p,cmd);return;}
+  if(cmd>=25&&cmd<=28){Interact(p,cmd);return;}
   if(cmd>=48&&cmd<60){int before=p.pilot.cash;Sell(p,cmd-48);EventLan(34,Slot(p),cmd-48,p.pilot.cash>before?1:-1);return;}
   if(cmd==20){Jump(p);return;}
   if(cmd==21){Reload(p);return;}

@@ -28,7 +28,7 @@ partial class Falha {
    w.Write((float)p.bolt);w.Write((float)p.rise);w.Write((float)p.sway);w.Write((float)p.back);w.Write((float)p.lift);w.Write((float)p.throwTime);w.Write(p.tossSmoke);
    Row t=totals[i];w.Write(t.kills);w.Write(t.deaths);w.Write(t.assists);w.Write(t.damage);w.Write(t.head);w.Write(t.plant);w.Write(t.defuse);
   }
-  w.Write((byte)loot.Count);
+  WriteC4(w);w.Write((byte)loot.Count);
   foreach(var q in loot){w.Write((float)q.x);w.Write((float)q.y);w.Write((byte)q.gun);w.Write((byte)q.ammo);w.Write((byte)q.spare);}
   w.Write((byte)effects.Count);
   foreach(Effect e in effects){
@@ -71,7 +71,7 @@ partial class Falha {
    int damage=r.ReadInt32();t.damage=damage;
    t.head=r.ReadInt32();t.plant=r.ReadInt32();t.defuse=r.ReadInt32();
   }
-  int drops=ByteIn(r,48);
+  ReadC4(r);int drops=ByteIn(r,48);
   while(loot.Count>drops)loot.RemoveAt(loot.Count-1);
   for(int j=0;j<drops;j++){
    if(j==loot.Count)loot.Add(new Pickup());
@@ -93,7 +93,7 @@ partial class Falha {
   for(int i=0;i<count;i++){
    int tag=ByteIn(r,35);Unit p=all[ByteIn(r,7)];double x=Value(r),y=Value(r),z=Value(r),a=Value(r),b=Value(r);
    if(tag==34){if(p==me&&x>=0&&x<12){if(y<0)Receipt("PEDIDO RECUSADO",false);else Track17((int)x,y>0);}continue;}
-   if(tag==35){if(a>=0&&a<=80)Local17((int)a,x<0?null:new Pt(Clamp(x,1,31.99),Clamp(y,1,31.99)),z,Clamp(b,0,2),Slot(p));continue;}
+   if(tag==35){if(a>=0&&a<=C4Blast)Local17((int)a,x<0?null:new Pt(Clamp(x,1,31.99),Clamp(y,1,31.99)),z,Clamp(b,0,2),Slot(p));continue;}
    if(tag==33&&p==me)Confirm((int)x,y>0,z>0,(Zone)(int)Clamp(a,0,12));
    if(tag==30){
     Pulse fl=pulses[Slot(p)];fl.age=0;fl.seed=RandFx()*6.28;fl.gun=p.gun;fl.x=x;fl.y=y;fl.z=z;fl.energy=Clamp(a,0,1);

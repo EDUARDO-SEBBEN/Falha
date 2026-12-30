@@ -6,7 +6,7 @@ partial class Falha{
   if(p.hp<=0||p.throwTime>0||p.bolt>0||p.reload>0||elapsed<BuySeconds||p.use>0||(smoke?!p.smoke:!p.he))return;
   if(training&&effects.Count>=16)effects.RemoveAt(0);
   if(!training){if(smoke)p.smoke=false;else p.he=false;}
-  p.throwTime=ThrowDuration;p.tossSmoke=smoke;p.inspect=0;Sound(80,p);
+  p.throwTime=ThrowDuration;p.tossSmoke=smoke;p.inspect=0;Sound(GrenadeSound,p);
   double a=target==null?p.a:p.Angle(target),pitch=target==null?Clamp(p.pitch,-1.02,.9):0;
   double speed=target==null?7.8*M.Cos(pitch):Clamp(p.D(target)*(smoke?.48:1.02),1,8);
   double flight=smoke?1.37:1.62;
@@ -25,7 +25,7 @@ partial class Falha{
    if(e.owner.hp<=0){e.vx=e.vy=e.vz=0;e.life=e.flight-Prep;}
    return;
   }
-  if(age-dt<=Prep)Sound(80,e);
+  if(age-dt<=Prep)Sound(GrenadeSound,e);
   double oldZ=e.z;
   e.vz-=10.8*dt;e.z+=e.vz*dt;
   double nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;
@@ -38,7 +38,7 @@ partial class Falha{
   if(!training&&Roof(e.x,e.y)&&oldZ>=1.87)ground=M.Max(ground,1.9);
   if(e.z<=ground){
    e.z=ground;
-   if(e.vz< -1.3){Sound(80,e);e.bounces++;e.vz*=-.38;e.vx*=.53;e.vy*=.53;e.spin*=.58;}
+   if(e.vz< -1.3){Sound(GrenadeSound,e);e.bounces++;e.vz*=-.38;e.vx*=.53;e.vy*=.53;e.spin*=.58;}
    else{e.vz=0;double drag=M.Exp(-dt*9);e.vx*=drag;e.vy*=drag;e.spin*=drag;}
   }
   e.angle+=dt*e.spin;

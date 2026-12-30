@@ -23,7 +23,7 @@ partial class Falha:Form {
  public double D(Pt b){return Len(x-b.x,y-b.y);}
  public double Angle(Pt b){return M.Atan2(b.y-y,b.x-x);}
  }
- class Unit:Pt{public bool click17;public double stride17,peak17;public int foot17,variant17=-1;public double sinceDeath,fallSign;public bool fallen;public double throwTime;public bool tossSmoke;public int refunds;public Pilot pilot; public double bolt,back,push,lift,spin,rise,riseSpeed,sway,swaySpeed;
+ class Unit:Pt{public bool silentStride,click17;public double stride17,peak17;public int foot17,variant17=-1;public double sinceDeath,fallSign;public bool fallen;public double throwTime;public bool tossSmoke;public int refunds;public Pilot pilot; public double bolt,back,push,lift,spin,rise,riseSpeed,sway,swaySpeed;
  public int side,id,hp=100,gun,primary=-1,pistol,vest,burst;
  public int cash,reward;public double swap,inspect,fatigue;public int[] reserve=cap.Select(x=>x*3).ToArray();public int[] ammo=(int[])cap.Clone();
  public bool kit,he,smoke,sprint,save;
@@ -70,7 +70,7 @@ partial class Falha:Form {
  if(n!=team*4)BotLoad(p,last);if(d==0&&i==3&&R()<.55)p.via=new Pt(target==0?15.5:17.5,9.5);
  if(d==0&&i==2)p.via=new Pt(target==0?11.5:21.5,14.5);
  }
- if(Lan){me=all[localSeat];EconomyStart(old);Open17();netEvents.Clear();return;}
+ IssueC4();if(Lan){me=all[localSeat];EconomyStart(old);Open17();netEvents.Clear();return;}
  me=all[team*4];me.vest=0;me.kit=false;me.gun=0;me.primary=-1;
  if(round>1&&old.hp>0){me.vest=old.vest;me.kit=old.kit;me.primary=old.primary;me.pistol=old.pistol;me.gun=Backup(me);me.he=old.he;me.smoke=old.smoke;}
  EconomyStart(old);Open17();
@@ -79,7 +79,7 @@ partial class Falha:Form {
  if(finish>0)return;if(Lan)PayOthers(side,why);foreach(Unit a in all)a.reward=a.side==side?3000:1750;score[side]++;finish=FinalLan?8:4;result=(side==team?"VITÓRIA":"DERROTA")+"   /   "+why;
  loss=side==team?0:M.Min(4,loss+1);int award=loss==0?3000:1500+(loss-1)*350;
  streak=side==team?streak+1:0;award+=M.Min(300,M.Max(0,streak-1)*100);if(team==0&&bomb!=null&&side!=team)award+=300;lastPay=money;money=M.Min(10000,money+award+bonus);ledger="Base +"+award+"   •   Baixas +"+earnKill+"   •   C4 +"+earnObj+"   •   Assist. +"+earnAssist+"   /   Saldo +"+(money-lastPay);
- UpdateHistory();shop=false;Release();if(why=="C4 detonada")Sound(78,bomb);else if(why!="C4 desarmada")Sound(side==team?3:16);
+ UpdateHistory();shop=false;Release();if(why=="C4 detonada")Sound(C4Blast,bomb);else if(why!="C4 desarmada")Sound(side==team?3:16);
  }
  bool Own(int i){return Owned(me,i);}
  bool Owned(Unit p,int i){return i==11?p.primary==6:i<2?p.pistol==i:i<6?p.primary==i:i==6?p.he:i==7?p.smoke:i<10?p.vest==i-7:p.kit;}
@@ -117,7 +117,7 @@ partial class Falha:Form {
  void Damage(Unit p,Unit from,int dmg,bool head,Zone zone=Zone.None){
  if(p.hp<=0)return;int before=p.hp;p.hp=M.Max(0,p.hp-(zone!=Zone.None&&zone!=Zone.Blast?dmg:(int)M.Round(dmg*(head?(p.vest==2?1.1:1.9):(p.vest>0?.69:1)))));
  LogDamage(p,from,before-p.hp,head);if(p==me)hurt=.27;if(p!=from){if(from==me)Confirm(before-p.hp,head,p.hp==0,zone);EventLan(33,Slot(from),before-p.hp,head?1:0,p.hp==0?1:0,(int)zone);}
- if(p.hp==0){Death(p);if(training&&p!=me){kills++;p.wait=1.2;}StopUse17(p);if(p!=from&&(from==me||Lan))AwardKill(from);feed=NameOf(from)+"   ×   "+NameOf(p)+(head?"   /   CABEÇA":"");feedTime=3;}
+ if(p.hp==0){DropC4(p,false);Death(p);if(training&&p!=me){kills++;p.wait=1.2;}StopUse17(p);if(p!=from&&(from==me||Lan))AwardKill(from);feed=NameOf(from)+"   ×   "+NameOf(p)+(head?"   /   CABEÇA":"");feedTime=3;}
  }
  string NameOf(Unit u){if(Lan)return roster[Slot(u)]??"Saiu";return u==me?"VOCÊ":(u.side==0?"ATQ ":"DEF ")+(u.id+1);}
  double Spread(Unit p){return (p.gun==6?.005+.048*(1-p.zoom):disp[p.gun])*(.52+p.speed/(p.gun>=4?2.6:1.8)*2+p.heat*.37)*(1-.36*p.duck)*(1-.38*p.zoom)+(p.z>0?.086:0);}
@@ -164,7 +164,7 @@ partial class Falha:Form {
  void Throw(bool smoke){if(Guest){Request(smoke?23:22);return;}Launch(me,smoke);}
  void Launch(Unit p,bool smoke){Toss(p,smoke);}
  int Near(Pt p){return p.D(sites[0])<2.45?0:p.D(sites[1])<2.45?1:-1;}
- bool CanUse(Unit p){return !training&&(p.side==0?bomb==null&&Near(p)>=0:bomb!=null&&p.D(bomb)<1.35&&Clear(p,bomb,false));}
+ bool CanUse(Unit p){return !training&&(p.side==0?p==carrier&&bomb==null&&Near(p)>=0:bomb!=null&&p.D(bomb)<1.35&&Clear(p,bomb,false));}
  double Duration(Unit p){return p.side==0?5:p.kit?4:8;}
  void Use(Unit p,double dt,bool want){
  if(p.throwTime>0||!want||!CanUse(p)){p.click17=false;StopUse17(p);return;}
@@ -174,7 +174,7 @@ partial class Falha:Form {
  if(p.use+1e-8<Duration(p))return;
  p.use=0;if(p.side==0)totals[Slot(p)].plant++;else totals[Slot(p)].defuse++;if(p==me){bonus+=300;earnObj+=300;}else if(Lan)p.pilot.extra+=300;
  if(p.side==1){Sound(19,p);Win(1,"C4 desarmada");return;}
- bomb=new Pt(p.x,p.y);site=Near(p);fuse=FuseSeconds;beep=0;Sound(16,p);foreach(Unit q in all){q.think=q.use=0;}
+ carrier=null;looseC4=null;bomb=new Pt(p.x,p.y);site=Near(p);fuse=FuseSeconds;beep=0;Sound(16,p);foreach(Unit q in all){q.think=q.use=0;}
  }
 
  Pt Guard(Unit p,Pt s){
@@ -210,12 +210,16 @@ partial class Falha:Form {
  foreach(Unit q in all)if(q.hp>0&&!q.save&&q.side==p.side&&(!def&& !post||def&&post)){
  double value=q.use>0?-1:q==me?999:q.D(post?bomb:p.goal)+(q.kit?-2:0);
  if(value<rank){rank=value;operatorBot=q;}}
+ if(!def&&!post){
+  operatorBot=carrier??Retriever();
+  if(operatorBot==p&&WithinC4(p))TakeC4(p);
+ }
  bool assigned=operatorBot==p,urgent=def&&post&&fuse<Duration(p)+2;
  Use(p,dt,assigned&&(foe==null||p.use>0||urgent||!def&&clock<8));
  if(p.use>0||finish>0||post!=(bomb!=null))return;
  bool cover=post&&!def||def&&!post||post&&!assigned;
  Pt goal=post?bomb:p.goal;
- if(!post&&!def&&p.via!=null){if(p.D(p.via)<.65||clock<23)p.via=null;else goal=p.via;}
+ if(!post&&!def&&assigned&&looseC4!=null){goal=looseC4;p.via=null;}else if(!post&&!def&&p.via!=null){if(p.D(p.via)<.65||clock<23)p.via=null;else goal=p.via;}
  if(post&&!def)goal=Guard(p,bomb);
  else if(cover||!assigned&&p.via==null){
  double sign=goal.x<16?1:-1;
@@ -241,7 +245,7 @@ partial class Falha:Form {
  p.a+=((Pressed(p,Keys.Right)?1:0)-(Pressed(p,Keys.Left)?1:0))*dt*2;
  bool crouch=(Pressed(p,Keys.C)||Pressed(p,Keys.ControlKey))&&p.z==0,ads=p.throwTime<=0&&adsKey&&(p.gun!=6||p.bolt<=0)&&p.gun!=7&&p.reload<=0&&p.z==0&&!blocked;
  p.duck+=((crouch?1:0)-p.duck)*dt*15;p.zoom+=((ads?1:0)-p.zoom)*dt*14;
- p.fatigue=M.Max(0,p.fatigue-dt*.8);p.sprint=Pressed(p,Keys.ShiftKey)&&f>0&&!crouch&&!ads&&!shootKey&&p.reload<=0;
+ p.fatigue=M.Max(0,p.fatigue-dt*.8);p.sprint=!Pressed(p,Keys.Q)&&Pressed(p,Keys.ShiftKey)&&f>0&&!crouch&&!ads&&!shootKey&&p.reload<=0;
  double speed=(Pressed(p,Keys.Q)?.47:1)*1.72*SprintWeight(p.gun)*(p.sprint?1.35:1)*(1-.51*p.duck)*(1-.35*p.zoom)/M.Max(1,Len(f,r));
  double k=dt*(p.z>0?2.3:f!=0||r!=0?14:24);
  p.vx+=((M.Cos(p.a)*f-M.Sin(p.a)*r)*speed-p.vx)*k;p.vy+=((M.Sin(p.a)*f+M.Cos(p.a)*r)*speed-p.vy)*k;
@@ -373,7 +377,7 @@ partial class Falha:Form {
  glMatrixMode(5888);glLoadIdentity();glRotated(-(eye.pitch+eye.kick+eye.rise)*180/PI,1,0,0);
  glScaled(1,1,-1);glRotated(-90,1,0,0);glRotated(-90-(eye.a+eye.drift+eye.sway)*180/PI,0,0,1);
  glTranslated(-eye.x,-eye.y,-eye.Eye-Base(eye));bool lit=Illuminate();
- if(detail){glBindTexture(3553,5);glEnable(3553);}glCallList(1);glDisable(3553);if(!training){Facades(eye);Props(eye);Shadows(eye);}Extras(eye);DrawLoot();
+ if(detail){glBindTexture(3553,5);glEnable(3553);}glCallList(1);glDisable(3553);if(!training){Facades(eye);Props(eye);Shadows(eye);}Extras(eye);DrawLoot();ShowC4();
  for(int x=5;x<=27;x+=22)if(map[x,15]==4)Gate(x);
  double yaw=eye.a+eye.drift+eye.sway,cx=M.Cos(yaw),cy=M.Sin(yaw);
  foreach(Unit p in all)if(p!=eye&&p.hp>0){
@@ -449,7 +453,7 @@ partial class Falha:Form {
  if(elapsed>=BuySeconds&&(me.hp==0||CanUse(me))){Rect(430,488,420,46,dark,220);Txt(me.hp==0?"OBSERVANDO    /    "+NameOf(eye):"SEGURE "+LabelKey(Keys.E)+" PARA "+(team==0?"PLANTAR":"DESARMAR")+"    /    "+Duration(me)+" s",640,498,18,white,true);Rect(430,530,(int)(420*me.use/Duration(me)),4,orange);}
  if(finish>0&&!Falling){Rect(0,277,W,166,dark,240);Txt(FinalLan?FinalText():result,640,307,35,white,true);Txt(ledger,640,368,18,mint,true);Txt((FinalLan?"Voltando à sala em ":Lan&&round==12?"Troca de lados em ":"Próxima rodada em ")+M.Ceiling(finish),640,403,14,white,true);}
  }
- if(!menu&&!paused&&!shop&&Now17-closeAt<.16)Arsenal();if(!menu&&!paused&&!training&&Key(Keys.Tab))Board();if(confirm17)ConfirmPanel17();}
+ if(!menu&&!paused&&!shop&&Now17-closeAt<.16)Arsenal();if(!menu&&!paused){BadgeC4();if(!training&&Key(Keys.Tab))Board();}if(confirm17)ConfirmPanel17();}
  glEnable(3553);glEnable(3042);glBindTexture(3553,2);glTexParameteri(3553,10241,9729);glTexParameteri(3553,10240,9729);
  glBlendFunc(1,771);if(!reuse17){var bits=ui.LockBits(new Rectangle(0,0,W,H),ImageLockMode.ReadOnly,PixelFormat.Format32bppPArgb);
  if(!uiAllocated){glTexImage2D(3553,0,6408,W,H,0,32993,5121,bits.Scan0);uiAllocated=true;}else glTexSubImage2D(3553,0,0,0,W,H,32993,5121,bits.Scan0);ui.UnlockBits(bits);}
@@ -520,8 +524,8 @@ partial class Falha:Form {
  if(action==Keys.B&&elapsed<BuySeconds){Open17();keys.Add(e.KeyCode);return;}
  if(shop)return;
  switch(action){
- case Keys.E:case Keys.Z:case Keys.X:
- int cmd=action==Keys.E?25:action==Keys.Z?26:27;
+ case Keys.D4:case Keys.E:case Keys.Z:case Keys.X:
+ int cmd=action==Keys.D4?28:action==Keys.E?25:action==Keys.Z?26:27;
  if(Guest)Request(cmd);else Interact(me,cmd);break;
  case Keys.D3:Equip(7);break;case Keys.D1:Equip(me.primary);break;case Keys.D2:Equip(me.pistol);break;
  case Keys.Space:if(Guest)Request(20);else Jump(me);break;
@@ -530,7 +534,7 @@ partial class Falha:Form {
  protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ClassStyle|=32;return p;}}
  public Falha(bool diagnostic){
  test=diagnostic;storage=test?Path.Combine(Path.GetTempPath(),"Falha-test-"+Guid.NewGuid().ToString("N")):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Mezzold","Falha");
- if(!test){ReadProfile();LoadBindings();}if(test){rng=new Random(713);cosmetics=new Random(207); }Text="FALHA    /    Terminal 07    •    0.17.0";StartPosition=FormStartPosition.CenterScreen;
+ if(!test){ReadProfile();LoadBindings();}if(test){rng=new Random(713);cosmetics=new Random(207); }Text="FALHA    /    Terminal 07    •    0.18.0";StartPosition=FormStartPosition.CenterScreen;
  ClientSize=new Size(1152,648);MinimumSize=new Size(820,510);
  SetStyle(ControlStyles.Opaque|ControlStyles.AllPaintingInWmPaint|ControlStyles.UserPaint,true);
  InitMap();canvas=Graphics.FromImage(ui);canvas.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
@@ -562,7 +566,7 @@ partial class Falha:Form {
  }
  }
  static void Assert(bool ok,string name){if(!ok)throw new Exception(name);}
- void Check(){
+ void Check(){CheckPassos();CheckCarga();
  Render("home.png");StartGame(0);Buy(2);Buy(9);Render("shop.png");shop=false;elapsed=16;me.a=-1.97;Render("game.png");
  me.x=5.5;me.y=14.4;me.a=-PI/2;map[5,15]=0;all[4].x=5;all[4].y=10;Render("site.png");
  me.zoom=1;Render("ads.png");

@@ -16,7 +16,8 @@ partial class Falha {
  IntPtr[] buffers=new IntPtr[4];
  class Voice{public double[] sample;public int offset,priority,id,seat;public double left,right,filter,prev;}
  Voice[] pool=new Voice[32];int liveCount;
- double[][] sounds=new double[78][];
+ double[][] sounds=new double[StepLimit][];
+ public int Footsteps(){int n=0;for(int i=0;i<liveCount;i++)if(pool[i].id>=FirstStep)n++;return n;}
  public int Count17(int id){int n=0;for(int j=0;j<liveCount;j++)if(pool[j].id==id)n++;return n;}
  void Remove17(int j){var t=pool[j];pool[j]=pool[--liveCount];pool[liveCount]=t;}
  public void Stop17(int id,int seat=-1){for(int j=liveCount-1;j>=0;j--)if(pool[j].id==id&&(seat<0||pool[j].seat==seat))Remove17(j);}
@@ -25,7 +26,7 @@ partial class Falha {
  public Mixer(bool silent,int device=-1){for(int i=0;i<32;i++)pool[i]=new Voice();
  var noise=new Random(42);
  for(int i=0;i<sounds.Length;i++){
- int n=(int)(rate*(i==2?.65:i==19?.38:i>=26?.22:i==12?.52:i==3?.105:i>=4&&i<=9?.21:.14));
+ int n=(int)(rate*(i==2?.65:i==19?.38:i>=FirstStep?.22:i==12?.52:i==3?.105:i>=4&&i<=9?.21:.14));
  double[] samples=sounds[i]=new double[n];double low=0;
  for(int j=0;j<n;j++){
  double t=(double)j/n,s=(double)j/rate,r=noise.NextDouble()*2-1;
@@ -35,8 +36,8 @@ partial class Falha {
  else if(i==3||i>=14)value=.34*M.Sin((i==3?6020:i==14?3550:i==15?4620:2500)*s)*M.Exp(-3*t);
  else if(i==12)value=.55*r*(M.Exp(-32*t)+(t>.62?M.Exp(-29*(t-.62)):0));
  else value=(.6*low+.18*M.Sin((i==10?582:967)*s)+r*(i==11?.22:.055))*M.Exp(-6*t);
- if(i>=26){
- int surface=(i-26)/6,variation=(i-26)%6;
+ if(i>=FirstStep){
+ int surface=(i-FirstStep)/6,variation=(i-FirstStep)%6;
  double u=s*(.936+.024*variation),heel=M.Exp(-42*u),toe=u>.067?M.Exp(-34*(u-.067)):0;
  double body=M.Sin(u*(563+surface*43+variation*11))*heel*.33;
  double scratch=(heel+.64*toe),grit=(.35+.65*M.Pow(M.Sin(u*(145+variation*29)),6));
@@ -70,6 +71,7 @@ partial class Falha {
  if(waveOutPrepareHeader(dev,h,size)!=0){Dispose();return;}
  }}
  public void Play(int id,double pan,double volume,double filter=1,int seat=-1){
+ if((uint)id>=(uint)sounds.Length)return;
  int priority=id==15||id==19?5:id>=14&&id<=18||id==3?4:id==25?0:id>=26?2:3;
  if(liveCount==32){int k=0;for(int j=1;j<32;j++)if(pool[j].priority<pool[k].priority)k=j;if(pool[k].priority>priority)return;Remove17(k);}
  Voice v=pool[liveCount++];v.sample=sounds[id];v.id=id;v.seat=seat;v.offset=0;v.priority=priority;v.prev=0;v.filter=filter;

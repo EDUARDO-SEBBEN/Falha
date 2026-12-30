@@ -3,6 +3,7 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using M=System.Math;
 partial class Falha{
+ const int FirstStep=26,StepLimit=FirstStep+9*6,GrenadeSound=StepLimit,C4Blast=StepLimit+1;
  int[] mix17={100,100,100,100,100,100,100};
  bool space17=true;int device17=-1;
  [DllImport("winmm.dll")]static extern int waveOutGetNumDevs();
@@ -26,7 +27,7 @@ partial class Falha{
  void Local17(int id,Pt source,double z,double gain,int seat){
  if(mixer==null)return;
  if(id==1||id==19){mixer.Stop17(17,id==1?seat:-1);mixer.Stop17(18,id==1?seat:-1);if(id==1)return;mixer.Stop17(3);}
- int channel=id>=4&&id<=9?0:id>=26||id==23||id==24?1:id==2||id==80?4:id==78||id==3||id>=14&&id<=19?3:id>=20&&id<=22?5:id==25?6:2;
+ int channel=id>=4&&id<=9?0:(id>=FirstStep&&id<StepLimit)||id==23||id==24?1:id==2||id==GrenadeSound?4:id==C4Blast||id==3||id>=14&&id<=19?3:id>=20&&id<=22?5:id==25?6:2;
  gain*=volume*mix17[channel]*.01;if(gain<=0)return;
  double pan=0,filter=1;
  if(source!=null&&me!=null){
@@ -39,7 +40,7 @@ partial class Falha{
  filter=Clamp(.86-.51*rear+.36*dy,.17,1);gain*=1-.24*rear;
  if(!Clear(ear,source,false)){gain*=.44;filter*=.28;}
  }}
- if(gain>.001)mixer.Play(id==78?2:id==80?13:id,pan,gain,filter,seat);
+ if(gain>.001)mixer.Play(id==C4Blast?2:id==GrenadeSound?13:id,pan,gain,filter,seat);
  }
  static readonly Pt[] wet17={new Pt(4.81,13.51),new Pt(26.82,17.28),new Pt(12.3,22.35),new Pt(20.62,9.52)};
  readonly System.Collections.Generic.List<Pt> grass17=new System.Collections.Generic.List<Pt>();
@@ -60,14 +61,19 @@ partial class Falha{
  void Steps17(Unit p,double dt){
  if(p.z>0){p.peak17=M.Max(p.z,p.peak17);return;}
  if(p.peak17>0){Sound(24,p,Clamp(.28+2*p.peak17,.3,1.65));p.peak17=0;p.stride17=.26;}
+ if(p==me||Lan){
+  if(Pressed(p,Keys.Q))p.silentStride=true;
+  else if(p.speed<.15||Pressed(p,Keys.W)||Pressed(p,Keys.S)||Pressed(p,Keys.A)||Pressed(p,Keys.D))p.silentStride=false;
+  if(p.silentStride){p.stride17=0;return;}
+ }
  if(p.speed<.15){p.stride17=0;return;}
  p.stride17-=p.speed*dt;if(p.stride17>0)return;
- bool quiet=(p==me||Lan)&&Pressed(p,Keys.Q);
- double gain=p.duck>.45?.14:quiet?.21:p.sprint?1.28:.82;
- p.stride17+=p.duck>.45?.42:quiet?.49:p.sprint?.68:.62;
+ 
+ double gain=p.duck>.45?.14:p.sprint?1.28:.82;
+ p.stride17+=p.duck>.45?.42:p.sprint?.68:.62;
  p.foot17^=1;int variant=steps17.Next(3)*2+p.foot17;p.variant17=variant;
- Sound(26+Ground17(p)*6+variant,p,gain*(.93+.12*steps17.NextDouble()));
- if(!quiet&&p.duck<.45)Noise(p,-1,p.sprint?9:5);
+ Sound(FirstStep+Ground17(p)*6+variant,p,gain*(.93+.12*steps17.NextDouble()));
+ if(p.duck<.45)Noise(p,-1,p.sprint?9:5);
  }
  void Audio17(){
  Txt("Áudio",70,111,36);Btn(899,117,145,43,"Geral",()=>page=1);Btn(1056,117,150,43,"Vídeo",()=>page=5,2);
