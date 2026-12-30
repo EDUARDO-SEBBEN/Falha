@@ -29,12 +29,13 @@ partial class Falha {
   }
   if(num==0)return;
   int w=M.Min(detail?224:144,(vw+3)/4),h=M.Max(1,(int)M.Round((double)w*vh/vw)),stride=(vw+1)&~1;
-  if(depthBuffer==null||depthBuffer.Length!=stride*vh)depthBuffer=new ushort[stride*vh];
-  if(fogBuffer==null||fogBuffer.Length!=w*h*4)fogBuffer=new byte[w*h*4];
+
 
   double scale=M.Tan(fov*PI/360)*H/W/(1+(player.gun==6?2.85:.42)*player.zoom);
-  bool gpu=num==1&&DrawFog16(volumes[0],eye,forward,right,up,scale,w,h);
+  bool gpu=DrawFog16(num,eye,forward,right,up,scale,w,h);
   if(!gpu){
+  if(depthBuffer==null||depthBuffer.Length!=stride*vh)depthBuffer=new ushort[stride*vh];
+  if(fogBuffer==null||fogBuffer.Length!=w*h*4)fogBuffer=new byte[w*h*4];
   DepthPixels(0,0,vw,vh,6402,5123,depthBuffer);
   Parallel.For(0,h,row=>{
    int sy=(int)((row+.5)*vh/h);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.IO;
 using System.Diagnostics;
@@ -14,7 +14,7 @@ partial class Falha{
  }
  Falha ConnectTest(int seat,string code){
   var c=new Falha(true);for(int j=0;j<8;j++)c.pulses[j]=new Pulse();c.Interfaces();c.nick="Pessoa"+seat;c.requested=seat%2;
-  Assert(c.ParseInvite("FALHA 0.18.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
+  Assert(c.ParseInvite("FALHA 0.19.0  |  LAN  |  IPv4 127.0.0.1  |  Código "+code)&&c.pin==code&&c.roomIP=="127.0.0.1","colar convite");c.JoinLan();return c;
  }
  void CheckLan(){
   var ip=System.Net.IPAddress.Parse("26.10.20.30");

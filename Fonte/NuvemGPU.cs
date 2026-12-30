@@ -9,11 +9,12 @@ partial class Falha{
  delegate int CheckFbo(int target);
  BindFbo bindFbo;FboTexture fboTex;CheckFbo checkFbo;Set3 set3;
  int fogShader,fbo16,gpuW,gpuH,fogFrames;
- int[] params16=new int[8];
+ int[] params16=new int[33];
  const string fogCode=@"#version 120
  uniform sampler2D sceneZ,visibility;
  uniform sampler3D grain;
  uniform vec3 eye,front,across,vertical,center,shape,phase,flags;
+ uniform vec3 hole[8],axis[8],extent[8],holes;
  float density(vec3 p,out float g){
   vec3 v=p-center;
   float r=dot(v.xy,v.xy)*shape.x+v.z*v.z*shape.y;
@@ -26,7 +27,14 @@ partial class Falha{
   vec3 q=vec3(v.x*phase.x-v.y*phase.y,v.x*phase.y+v.y*phase.x,v.z-phase.z);
   g=texture3D(grain,(q*vec3(2.6,2.6,3.2)+.5)/32.).r-.5+
    .43*(texture3D(grain,(q*vec3(6.,6.,7.)+.5)/32.).r-.5);
-  return clamp((1.-r+g*.59)*1.85,0.,1.)*(.92+.50*g)*4.6*shape.z;
+  float densityValue=clamp((1.-r+g*.59)*1.85,0.,1.)*(.92+.50*g)*4.6*shape.z;
+  for(int i=0;i<8;i++){
+   if(float(i)>=holes.x)break;
+   vec3 a=p-hole[i];
+   vec3 delta=a-axis[i]*clamp(dot(a,axis[i]),0.,extent[i].x);
+   densityValue*=smoothstep(extent[i].y*.35,extent[i].y,dot(delta,delta));
+  }
+  return densityValue;
  }
  void main(){
   vec2 uv=gl_TexCoord[0].xy;
@@ -66,14 +74,18 @@ partial class Falha{
    useProgram(id);assign(loc(id,"visibility"),1);assign(loc(id,"grain"),2);useProgram(0);
    string[] keys={"eye","front","across","vertical","center","shape","phase","flags"};
    for(int i=0;i<keys.Length;i++)params16[i]=loc(id,keys[i]);
+   params16[8]=loc(id,"holes");
+   for(int j=0;j<8;j++){
+    params16[9+j]=loc(id,"hole["+j+"]");params16[17+j]=loc(id,"axis["+j+"]");params16[25+j]=loc(id,"extent["+j+"]");
+   }
    if(glGetError()==0)fogShader=id;
   }catch(NotSupportedException){fogShader=0;}
  }
  readonly byte[] cloudMask=new byte[4096];
  void Uniform16(int i,Vec v){set3(params16[i],(float)v.x,(float)v.y,(float)v.z);}
- bool DrawFog16(Cloud c,Vec eye,Vec forward,Vec right,Vec up,double scale,int w,int h){
+ bool DrawFog16(int clouds,Vec eye,Vec forward,Vec right,Vec up,double scale,int w,int h){
   if(fogShader==0||occlusion16==0||!gradeOn)return false;
-  foreach(var t in c.cuts)if(t.until>c.clock)return false;
+
   glBindTexture(3553,71);
   if(gpuW!=w||gpuH!=h){
    glTexParameteri(3553,10241,9729);glTexParameteri(3553,10240,9729);
@@ -83,21 +95,31 @@ partial class Falha{
    bool complete=checkFbo(36160)==36053;bindFbo(36160,0);
    if(!complete){fogShader=0;return false;}gpuW=w;gpuH=h;
   }
+  // Composite premultiplied layers from far to near against the same scene depth.
+  for(int layer=clouds-1;layer>=0;layer--){
+  Cloud c=volumes[layer];
   for(int i=0;i<4096;i++)cloudMask[i]=(byte)(c.open[i]*255);
   active16(33985);glBindTexture(3553,69);
   glTexParameteri(3553,10241,9728);glTexParameteri(3553,10240,9728);
   FogPixels(3553,0,6409,64,64,0,6409,5121,cloudMask);
   active16(33986);glBindTexture(32879,70);active16(33984);glBindTexture(3553,68);
-  bindFbo(36160,fbo16);glViewport(0,0,w,h);glDisable(2929);glDisable(3042);
+  bindFbo(36160,fbo16);glViewport(0,0,w,h);glDisable(2929);if(layer==clouds-1)glDisable(3042);else{glEnable(3042);glBlendFunc(1,771);}
   glMatrixMode(5889);glPushMatrix();glMatrixMode(5888);glPushMatrix();Flat();
   useProgram(fogShader);
   Uniform16(0,eye);Uniform16(1,forward);Uniform16(2,right*(scale*vw/vh));Uniform16(3,up*scale);
   Uniform16(4,c.mid);Uniform16(5,new Vec(c.r2,c.h2,c.fade));Uniform16(6,new Vec(c.cs,c.sn,c.clock*.09));
   Uniform16(7,new Vec(training?0:1,c.radius*c.radius*1.118*1.118,detail?.136:.186));
+  int holes=0;
+  foreach(var t in c.cuts)if(t.until>c.clock){
+   double r=.155*Smooth(t.until-c.clock,0,.46);
+   Uniform16(9+holes,t.start);Uniform16(17+holes,t.dir);Uniform16(25+holes,new Vec(t.length,Math.Max(1e-14,r*r),0));holes++;
+  }
+  Uniform16(8,new Vec(holes,0,0));
   glBegin(7);glTexCoord2d(0,0);glVertex3d(-1,-1,0);glTexCoord2d(1,0);glVertex3d(1,-1,0);
   glTexCoord2d(1,1);glVertex3d(1,1,0);glTexCoord2d(0,1);glVertex3d(-1,1,0);glEnd();
   useProgram(0);bindFbo(36160,0);glViewport(0,0,vw,vh);glEnable(2929);
   glPopMatrix();glMatrixMode(5889);glPopMatrix();glMatrixMode(5888);
+  }glDisable(3042);
   if(glGetError()!=0){fogShader=0;return false;}fogFrames++;return true;
  }
 }

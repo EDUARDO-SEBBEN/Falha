@@ -436,7 +436,14 @@ partial class Falha:Form {
  Txt(LabelKey(Keys.G)+"   explosiva     "+LabelKey(Keys.F)+"   fumaça     "+LabelKey(Keys.E)+"   porta / segurar para C4",x,y+60,16);
  Txt(LabelKey(Keys.Z)+"   soltar arma      "+LabelKey(Keys.X)+"   pegar / trocar arma",x,y+90,16,mint);}
  void Overlay(Unit eye){
- bool reuse17=SameHud17(eye);if(!reuse17){canvas.Clear(Color.Transparent);actions.Clear();
+ bool reuse17=SameHud17(eye);if(radarOnly19){
+ // Only the radar, area label and objective pointers moved. Preserve the lower HUD.
+ canvas.SetClip(new Rectangle(0,0,W,240));
+ canvas.CompositingMode=System.Drawing.Drawing2D.CompositingMode.SourceCopy;
+ canvas.FillRectangle(Brushes.Transparent,0,0,W,240);
+ canvas.CompositingMode=System.Drawing.Drawing2D.CompositingMode.SourceOver;
+ MatchHud();FpsHud();BadgeC4();canvas.ResetClip();
+ }else if(!reuse17){canvas.Clear(Color.Transparent);actions.Clear();
  if(menu||paused){
  Point pt=test?new Point(-1,-1):PointToClient(Cursor.Position);
  pointer=new Point((pt.X-ox)*W/uiw,(pt.Y-oy)*H/uih);Shell();
@@ -456,7 +463,7 @@ partial class Falha:Form {
  if(!menu&&!paused&&!shop&&Now17-closeAt<.16)Arsenal();if(!menu&&!paused){BadgeC4();if(!training&&Key(Keys.Tab))Board();}if(confirm17)ConfirmPanel17();}
  glEnable(3553);glEnable(3042);glBindTexture(3553,2);glTexParameteri(3553,10241,9729);glTexParameteri(3553,10240,9729);
  glBlendFunc(1,771);if(!reuse17){var bits=ui.LockBits(new Rectangle(0,0,W,H),ImageLockMode.ReadOnly,PixelFormat.Format32bppPArgb);
- if(!uiAllocated){glTexImage2D(3553,0,6408,W,H,0,32993,5121,bits.Scan0);uiAllocated=true;}else glTexSubImage2D(3553,0,0,0,W,H,32993,5121,bits.Scan0);ui.UnlockBits(bits);}
+ if(!uiAllocated){glTexImage2D(3553,0,6408,W,H,0,32993,5121,bits.Scan0);uiAllocated=true;}else glTexSubImage2D(3553,0,0,0,W,radarOnly19?240:H,32993,5121,bits.Scan0);ui.UnlockBits(bits);}
  glMatrixMode(5889);glLoadIdentity();glOrtho(0,1,1,0,-1,1);glMatrixMode(5888);glLoadIdentity();
  Color3(whitePure);glBegin(7);glTexCoord2d(0,0);glVertex3d(0,0,0);glTexCoord2d(1,0);glVertex3d(1,0,0);glTexCoord2d(1,1);glVertex3d(1,1,0);glTexCoord2d(0,1);glVertex3d(0,1,0);glEnd();glBlendFunc(770,771);glDisable(3553);glDisable(3042);
  }
@@ -534,13 +541,15 @@ partial class Falha:Form {
  protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ClassStyle|=32;return p;}}
  public Falha(bool diagnostic){
  test=diagnostic;storage=test?Path.Combine(Path.GetTempPath(),"Falha-test-"+Guid.NewGuid().ToString("N")):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Mezzold","Falha");
- if(!test){ReadProfile();LoadBindings();}if(test){rng=new Random(713);cosmetics=new Random(207); }Text="FALHA    /    Terminal 07    •    0.18.0";StartPosition=FormStartPosition.CenterScreen;
+ if(!test){ReadProfile();LoadBindings();}if(test){rng=new Random(713);cosmetics=new Random(207); }Text="FALHA    /    Terminal 07    •    0.19.0";StartPosition=FormStartPosition.CenterScreen;
  ClientSize=new Size(1152,648);MinimumSize=new Size(820,510);
  SetStyle(ControlStyles.Opaque|ControlStyles.AllPaintingInWmPaint|ControlStyles.UserPaint,true);
  InitMap();canvas=Graphics.FromImage(ui);canvas.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
  }
  protected override void OnFormClosing(FormClosingEventArgs e){if(installing&&!readyToExit)e.Cancel=true;base.OnFormClosing(e);}
  protected override void OnFormClosed(FormClosedEventArgs e){LeaveLan();Release();Restore17();if(radar17!=null)radar17.Dispose();foreach(var pic in icons)if(pic!=null)pic.Dispose();if(mixer!=null)mixer.Dispose();wglMakeCurrent(IntPtr.Zero,IntPtr.Zero);wglDeleteContext(rc);ReleaseDC(Handle,dc);base.OnFormClosed(e);}
+ [System.Runtime.InteropServices.DllImport("winmm.dll")]static extern uint timeBeginPeriod(uint n);
+ [System.Runtime.InteropServices.DllImport("winmm.dll")]static extern uint timeEndPeriod(uint n);
  double nextWind;void Run(){
  Setup();string[] cmd=Environment.GetCommandLineArgs();
  if(cmd.Length>1&&(cmd[1]=="--test-start"||cmd[1]=="--inicio")){
@@ -548,6 +557,7 @@ partial class Falha:Form {
  if(test)return;}
  if(test){string mode=Environment.GetCommandLineArgs()[1];if(mode=="--test17")Check17();else if(mode=="--test-update"){CheckUpdate();}else if(mode=="--test-view"){CheckVisual();CheckSeven();CheckTwelve();}else if(mode=="--test-host"||mode=="--test-client")PairTest(mode=="--test-host");else if(mode=="--test-lan")CheckLan();else Check();return;}
  StartSound17();
+ bool fineTimer=timeBeginPeriod(1)==0;try{
  Stopwatch sw=Stopwatch.StartNew();double last=0;
  while(!IsDisposed){
  Application.DoEvents();if(IsDisposed)break;CheckDisplay17();ChannelLoop();if(IsDisposed)break;if(mixer!=null)mixer.Pump();if(IsDisposed)break;
@@ -564,6 +574,7 @@ partial class Falha:Form {
  if(online)NetworkStep(dt);
  if(!IsDisposed&&WindowState!=FormWindowState.Minimized)Render();
  }
+ }finally{if(fineTimer)timeEndPeriod(1);}
  }
  static void Assert(bool ok,string name){if(!ok)throw new Exception(name);}
  void Check(){CheckPassos();CheckCarga();

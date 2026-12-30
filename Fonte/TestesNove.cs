@@ -49,7 +49,7 @@ partial class Falha {
   e.life-=.45;Assert(!Clear(bot,me),"fecha");
   BotTrajectory(bot,me,true);Assert(Clear(bot,me),"abertura bot");
   e.life-=.62;Assert(!Clear(me,bot),"fechamento bot");
-  detail=false;Render("smoke-baixo.png");Assert(fogBuffer.Length==144*81*4,"resolucao baixa");detail=true;
+  detail=false;int before19=fogFrames;Render("smoke-baixo.png");Assert(fogFrames>before19?gpuW==144&&gpuH==81:fogBuffer.Length==144*81*4,"resolucao baixa");detail=true;
   map[5,15]=4;e.y=14.84;e.cloud.doors=-1;e.life-=.1;double g;
   Assert(Density(Prepare(e),new Vec(5.5,16.1,.6),out g)==0,"parede");
   map[5,15]=0;e.life=.2;Assert(Clear(bot,me),"dissipacao");

@@ -154,6 +154,6 @@ partial class Falha{
  if(page!=4)waiting=-1;if(page==5)Video17();else if(page==6)Audio17();else if(page==4)KeyboardPage();else if(page==1)Preferences();else if(page==2)History();else if(menu)Home();else PausePanel();
  Line(72,660,1208,660,0x2a4049);
  Txt(warning!=""?warning:page==4?"Esc   Voltar      /      F1 a F12 reservadas":page==1?"Salvamento automático   /   F11 tela cheia   •   F12 tamanho da janela":page==2?"Somente rodadas concluídas. A dificuldade exibida é a da última rodada.":"ESC   "+(menu?"Sair":"Retomar")+"      /      F11   Tela cheia      /      F12   Janela",69,675,15,warning!=""?orange:dim);
- Txt("FALHA     /     0.18.0",1079,675,15,mint);ChannelUI();
+ Txt("FALHA     /     0.19.0",1079,675,15,mint);ChannelUI();
  }
 }

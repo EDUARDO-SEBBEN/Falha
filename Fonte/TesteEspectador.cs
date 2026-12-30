@@ -18,9 +18,13 @@ partial class Falha{
   Damage(first,all[guest.localSeat],300,false);Exchange(group);
   Assert(Viewpoint()!=first&&Ally(watching),"trocar no abate");
   Damage(all[guest.localSeat],watching,300,false);Exchange(group);
-  Assert(guest.Falling,"queda cliente");guest.StepGuest(1);
+  Assert(guest.Falling,"queda cliente");guest.WheelSelect(1);
+  Assert(!guest.Falling&&guest.Ally(guest.Viewpoint()),"pular queda");
+  guest.StepGuest(1);
   Assert(guest.Ally(guest.Viewpoint()),"cliente assiste seu time");
   int seat=Slot(guest.watching);
+  group.First(q=>q.online&&q.localSeat==seat).me.a=.73;all[seat].a=.73;all[seat].x=5.37;Exchange(group);guest.StepGuest(.02);
+  Assert(Math.Abs(guest.Viewpoint().x-5.37)<.001&&Math.Abs(guest.Viewpoint().a-.73)<.001,"camera em movimento");
   var other=group.First(q=>q.online&&q.localSeat==seat);
   other.LeaveLan();Exchange(group);
   Assert(guest.Ally(guest.Viewpoint())&&Slot(guest.watching)!=seat,"trocar se desconectar");

@@ -5,9 +5,9 @@ partial class Falha {
  const double ReplayTime=.94;
  readonly Unit deathCamera=new Unit();
  Unit watching;
- double deathAngle,transition;
+ double deathAngle,transition,deathStart19;bool skip19;
  bool DeadLan {get{return Lan&&me!=null&&me.hp==0;}}
- bool Falling {get{return DeadLan&&me.fallen&&me.sinceDeath<ReplayTime;}}
+ bool Falling {get{return DeadLan&&me.fallen&&!skip19&&me.sinceDeath<ReplayTime&&(test||Now17-deathStart19<ReplayTime);}}
  bool Ally(Unit p){
   return p!=null&&p!=me&&p.side==team&&p.hp>0&&roster[Slot(p)]!=null&&all[Slot(p)]==p;
  }
@@ -22,14 +22,16 @@ partial class Falha {
   watching=null;
  }
  void CycleAlly(int direction){
-  if(DeadLan&&!paused&&!menu&&!Falling&&finish<=0)PickAlly(direction);
+  if(!DeadLan||paused||menu||finish>0)return;
+  if(Falling){skip19=true;watching=null;}
+  PickAlly(direction);
  }
  void Death(Unit p){
   if(!Lan||p.fallen)return;
   p.fallen=true;p.sinceDeath=0;
   p.fallSign=Ray(p,p.a+PI)>.68?-1:1;
   if(p!=me)return;
-  watching=null;shop=false;tap=fire=aim=false;commands.Clear();keys.Clear();
+  deathStart19=Now17;skip19=false;watching=null;lastSubject=null;PickAlly(1);shop=false;tap=fire=aim=false;commands.Clear();keys.Clear();
   double best=-1;
   for(int j=0;j<12;j++){
    double a=p.a+PI*.62+j*PI/6;
@@ -41,11 +43,15 @@ partial class Falha {
   if(!Lan)return;
   foreach(Unit p in all)if(p.fallen&&p.sinceDeath<2)p.sinceDeath+=dt;
   transition=M.Max(0,transition-dt);
-  if(DeadLan&&!Falling&&!Ally(watching))PickAlly(1);
+  if(DeadLan){
+   if(!Ally(watching))PickAlly(1);
+   if(Falling&&watching!=null)transition=.13;
+  }
  }
  Unit Viewpoint(){
   if(me.hp>0)return me;
   if(!Lan)return allFirst();
+  if(!me.fallen)Death(me);
   if(!Falling){
    if(!Ally(watching))PickAlly(1);
    return watching??deathCamera;
@@ -87,10 +93,10 @@ partial class Falha {
  }
  void SpectatorHud(Unit eye){
   if(Falling){
-   Rect(0,0,W,H,0x081219,(int)(255*Smooth(me.sinceDeath,.76,ReplayTime)));
+   Rect(0,0,W,H,0x081219,(int)(110*Smooth(me.sinceDeath,.76,ReplayTime)));
    return;
   }
-  if(transition>0)Rect(0,0,W,H,dark,(int)(205*Smooth(transition,0,.13)));
+  if(transition>0)Rect(0,0,W,H,dark,(int)(110*Smooth(transition,0,.13)));
   if(finish>0)return;
   if(eye==deathCamera){Txt("SEM ALIADOS VIVOS    /    AGUARDE A RODADA",640,340,19,mint,true);return;}
   Rect(405,578,470,80,0x08161e,226);Rect(405,578,470,3,mint);

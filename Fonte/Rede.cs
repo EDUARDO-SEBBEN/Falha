@@ -16,7 +16,9 @@ partial class Falha {
   public Socket sock;public int seat=-1,count,offset;public double seen;
   public byte[] rx=new byte[65536];
   public Queue<byte[]> tx=new Queue<byte[]>();
-  public LanPeer(Socket s,double now){sock=s;s.NoDelay=true;s.Blocking=false;seen=now;}
+  readonly MemoryStream incoming=new MemoryStream(2048);
+  readonly BinaryReader reader;
+  public LanPeer(Socket s,double now){reader=new BinaryReader(incoming);sock=s;s.NoDelay=true;s.Blocking=false;seen=now;}
   public void Close(){try{sock.Close();}catch{}}
   public void Send(byte[] b){if(tx.Count<32)tx.Enqueue(b);else Close();}
   public void Pump(Falha game){
@@ -28,10 +30,9 @@ partial class Falha {
      int size=rx[read]+256*rx[read+1];
      if(size<1||size>(game.host?128:32768))throw new InvalidDataException();
      if(count-read<size+2)break;
-     using(var r=new BinaryReader(new MemoryStream(rx,read+2,size,false))){
-      game.ReceiveLan(this,r);
-      if(r.BaseStream.Position!=size)throw new InvalidDataException();
-     }
+     incoming.SetLength(0);incoming.Write(rx,read+2,size);incoming.Position=0;
+     game.ReceiveLan(this,reader);
+     if(incoming.Position!=size)throw new InvalidDataException();
      seen=game.netTime;read+=2+size;
      if(!game.online)return;
     }
@@ -45,8 +46,12 @@ partial class Falha {
    }
   }
  }
+ [ThreadStatic]static MemoryStream packetBuffer;
+ [ThreadStatic]static BinaryWriter packetWriter;
  static byte[] Packet(int tag,Action<BinaryWriter> body){
-  using(var m=new MemoryStream())using(var w=new BinaryWriter(m)){
+  // A queued packet always owns its byte array, including partial TCP writes.
+  if(packetBuffer==null){packetBuffer=new MemoryStream(2048);packetWriter=new BinaryWriter(packetBuffer);}
+  var m=packetBuffer;var w=packetWriter;m.SetLength(0);{
    w.Write((ushort)0);w.Write((byte)tag);body(w);
    if(m.Length>32770)throw new InvalidDataException();
    m.Position=0;w.Write((ushort)(m.Length-2));return m.ToArray();
