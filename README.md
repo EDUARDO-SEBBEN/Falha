@@ -1,8 +1,14 @@
-# FALHA • Terminal 07
+﻿# FALHA • Terminal 07
 
 FPS para Windows. Ataque e defesa em partidas 4 × 4, treino e salas LAN sem bots.
 
 [Baixar para Windows](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Windows.zip) · [Projeto com Blender](https://github.com/EDUARDO-SEBBEN/Falha/releases/latest/download/Falha_Completo.zip) · [Histórico](https://github.com/EDUARDO-SEBBEN/Falha/releases)
+
+## Versão 0.19.0 - Desempenho em LAN e câmera pós-morte
+
+Após a queda, a câmera segue um aliado vivo em primeira pessoa. Use o scroll, os botões esquerdo e direito do mouse ou as setas para pular a animação ou trocar de aliado. Se o jogador observado morrer ou sair, a câmera procura outro aliado. Sem aliados vivos, aguarde a rodada seguinte.
+
+O jogo reaproveita memória na rede, atualiza apenas a parte necessária da interface durante o deslocamento e processa várias smokes e perfurações na GPU quando compatível. A alternativa por CPU continua disponível automaticamente. A resolução, a qualidade selecionada e as regras da partida foram mantidas. Use a mesma versão em todos os computadores.
 
 ## Versão 0.18.0 — Passos silenciosos e C4
 
@@ -51,7 +57,7 @@ Em Configurações > Controles, clique e pressione a tecla desejada. E abre ou f
 Extraia o pacote para uma pasta gravável, mantenha os arquivos juntos e abra **Falha.exe** na raiz. Crie um atalho para esse arquivo. A v0.12 requer esta migração manual uma vez. Em LAN todos devem usar a mesma versão. Consulte JOGAR_LAN.txt.
 
 ## Jogar a distância com Radmin VPN
-Os dois jogadores precisam da v0.18.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
+Os dois jogadores precisam da v0.19.0 ou superior, na mesma versão. Entrem na mesma rede privada do Radmin VPN e abram Jogar em LAN. O anfitrião deve conferir se Radmin VPN e o IPv4 26.x.x.x aparecem no seletor. Clique no endereço para trocar de rede. Crie a sala, copie o convite e envie somente aos amigos. O convidado escolhe o lado oposto, cola o convite com Ctrl + V e clica em Entrar na sala. O anfitrião inicia quando todos estiverem presentes.
 Se o adaptador não aparecer, conecte a VPN e reabra o menu de LAN. A sala usa TCP 28761 no endereço escolhido. O processo que hospeda é Jogo.exe da pasta ativa A ou B. Não exponha essa porta no roteador.
 
 ## Atualizações

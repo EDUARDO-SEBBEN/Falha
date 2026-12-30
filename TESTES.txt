@@ -1,4 +1,21 @@
-﻿FALHA 0.18.0 • Ensaios de regressão
+﻿FALHA 0.19.0 • Desempenho e espectador
+
+Na pasta do projeto, em PowerShell, compile o ensaio opcional com
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /r:System.IO.Compression.dll /main:BenchEntry /define:PERF19 /out:Bench.exe Fonte\*.cs
+Start-Process .\Bench.exe -Wait
+Get-Content bench19.txt
+Para repetir na 0.18.0, inclua também o caminho de Banco19.cs da 0.19.0 na compilação.
+
+Ensaio em 1152 x 648, alto, quatro participantes em movimento roteirizado via TCP local, uma janela renderizando, glFinish, 20 quadros de aquecimento e 150 medidos por cenário.
+Tempos em ms por quadro, média e p95 da 0.18.0 para a 0.19.0
+0 sem smoke                9,07 / 10,52   →   7,49 / 7,92
+1 uma smoke                8,61 /  9,42   →   7,67 / 8,10
+2 duas smokes             13,68 / 14,94   →   7,65 / 8,07
+3 duas com perfurações    14,61 / 16,23   →   7,71 / 8,21
+Alocação por quadro no cenário 3 caiu de 25.176 para 14.867 bytes no processo. As duas primeiras capturas foram idênticas. Nas duas últimas, a diferença absoluta média por canal ficou abaixo de 0,27 em 255 com a composição na GPU.
+O teste 2x2 acompanha posição e orientação após morte do anfitrião e do cliente. Jogo.exe --test também cobre a troca por morte, desconexão e retorno na rodada seguinte. O teste automatizado não reproduziu o congelamento na versão anterior. O desempenho em quatro PCs físicos e Radmin precisa ser medido separadamente.
+
+FALHA 0.18.0 • Ensaios de regressão
 
 Jogo.exe --test executa CheckPassos e CheckCarga em Fonte/Carga.cs e os testes de LAN em Fonte/TesteLan.cs.
 - Reproduzir a transição da compra para a ação com mixer em memória nas duas equipes, exercitar 9 pisos × 6 sons, separar o evento da explosão e rejeitar índice inválido.
